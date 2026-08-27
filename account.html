@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account – Pradeep Tech Verse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header"></div>
+
+    <div class="container" style="padding-top:2rem;padding-bottom:3rem">
+        <div class="page-hero">
+            <h1>My Account</h1>
+        </div>
+        <div id="accountContent"></div>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script>
+        document.getElementById("header").innerHTML = renderHeader();
+        document.getElementById("footer").innerHTML = renderFooter();
+        Cart.updateBadge();
+
+        const user = Auth.getUser();
+        if (!user) {
+            window.location.href = "login.html";
+        } else {
+            render();
+        }
+
+        function render() {
+            document.getElementById("accountContent").innerHTML = `
+            <div style="display:grid;grid-template-columns:240px 1fr;gap:2rem" class="account-layout">
+                <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;height:fit-content">
+                    <p style="font-weight:600;margin-bottom:1rem">${user.name || "User"}</p>
+                    <a href="#profile" class="btn btn-outline btn-sm btn-block" style="margin-bottom:0.5rem;justify-content:flex-start">Profile</a>
+                    <a href="orders.html" class="btn btn-outline btn-sm btn-block" style="margin-bottom:0.5rem;justify-content:flex-start">My Orders</a>
+                    <a href="track-order.html" class="btn btn-outline btn-sm btn-block" style="margin-bottom:0.5rem;justify-content:flex-start">Track Order</a>
+                    <button class="btn btn-danger btn-sm btn-block" onclick="doLogout()">Logout</button>
+                </div>
+                <div class="auth-card" style="max-width:100%" id="profile">
+                    <h2 style="margin-bottom:1.25rem;font-size:1.2rem">Profile</h2>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" class="form-control" id="profName" value="${user.name || ""}">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" class="form-control" value="${user.email || ""}" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" class="form-control" id="profPhone" value="${user.phone || ""}">
+                    </div>
+                    <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+                </div>
+            </div>`;
+        }
+
+        function saveProfile() {
+            const name = document.getElementById("profName").value.trim();
+            const phone = document.getElementById("profPhone").value.trim();
+            const updated = { ...user, name, phone };
+            Auth.setUser(updated);
+            Utils.toast("Profile updated", "success");
+        }
+
+        function doLogout() {
+            Auth.logout();
+            Utils.toast("Logged out", "info");
+            window.location.href = "index.html";
+        }
+    </script>
+    <style>
+        @media(max-width:700px){
+            .account-layout{grid-template-columns:1fr !important}
+        }
+    </style>
+</body>
+</html>

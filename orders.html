@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders – Pradeep Tech Verse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header"></div>
+    <div class="container" style="padding-top:2rem;padding-bottom:3rem">
+        <div class="page-hero">
+            <h1>My Orders</h1>
+            <div class="breadcrumb"><a href="account.html">Account</a> / <span>Orders</span></div>
+        </div>
+        <div id="ordersList"></div>
+    </div>
+    <div id="footer"></div>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script>
+        document.getElementById("header").innerHTML = renderHeader();
+        document.getElementById("footer").innerHTML = renderFooter();
+        Cart.updateBadge();
+
+        const user = Auth.getUser();
+        if (!user) window.location.href = "login.html";
+
+        async function load() {
+            const res = await API.getUserOrders(user.email);
+            const el = document.getElementById("ordersList");
+            if (!res.success || !res.data || res.data.length === 0) {
+                el.innerHTML = `<div class="empty-state"><div class="icon">📦</div><h2>No orders yet</h2><p>Start shopping to see your orders here.</p><a href="products.html" class="btn btn-primary">Shop Now</a></div>`;
+                return;
+            }
+            el.innerHTML = res.data.map(o => `
+                <div class="cart-item" style="flex-direction:column;align-items:flex-start">
+                    <div style="display:flex;justify-content:space-between;width:100%;flex-wrap:wrap;gap:0.5rem">
+                        <strong>${o.order_id}</strong>
+                        <span class="status-badge status-${(o.order_status||'').toLowerCase().replace(/ /g,'-')}">${o.order_status}</span>
+                    </div>
+                    <p style="color:var(--text-muted);font-size:0.9rem;margin:0.4rem 0">${o.product_names || o.products}</p>
+                    <div style="display:flex;gap:1.5rem;font-size:0.9rem">
+                        <span>${Utils.formatPrice(o.total)}</span>
+                        <span>${o.created_at ? new Date(o.created_at).toLocaleDateString() : ""}</span>
+                        <a href="track-order.html?order_id=${encodeURIComponent(o.order_id)}">Track</a>
+                    </div>
+                </div>
+            `).join("");
+        }
+        load();
+    </script>
+</body>
+</html>

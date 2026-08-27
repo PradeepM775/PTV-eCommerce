@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pradeep Tech Verse – IoT Boards, Sensors & Project Kits</title>
+    <meta name="description" content="Shop ESP32, ESP8266, Arduino, sensors, modules and complete IoT project kits at Pradeep Tech Verse. Affordable, tested components with Tamil & English guides.">
+    <meta property="og:title" content="Pradeep Tech Verse – Build. Learn. Innovate.">
+    <meta property="og:description" content="Technology + IoT Components + Electronics + Project Kits">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header"></div>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <span class="hero-badge">🚀 IoT & Electronics Store</span>
+                <h1>Build. Learn. Innovate.</h1>
+                <p>Shop IoT boards, sensors, electronics components and complete project kits from Pradeep Tech Verse. Perfect for students, makers and professionals.</p>
+                <div class="hero-btns">
+                    <a href="products.html" class="btn btn-primary">Shop Now</a>
+                    <a href="products.html?category=IoT%20Project%20Kits" class="btn btn-outline">Explore IoT Kits</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Shop by <span>Category</span></h2>
+                    <p class="section-sub">Find exactly what you need for your next project</p>
+                </div>
+                <a href="categories.html" class="btn btn-outline btn-sm">View All</a>
+            </div>
+            <div class="category-grid" id="categoryGrid">
+                <!-- filled by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured -->
+    <section class="section" style="background: var(--bg-card);">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Featured <span>Products</span></h2>
+                    <p class="section-sub">Hand-picked bestsellers for makers</p>
+                </div>
+                <a href="products.html" class="btn btn-outline btn-sm">View All</a>
+            </div>
+            <div class="product-grid" id="featuredGrid"></div>
+        </div>
+    </section>
+
+    <!-- Best Sellers -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Best <span>Sellers</span></h2>
+                </div>
+            </div>
+            <div class="product-grid" id="bestGrid"></div>
+        </div>
+    </section>
+
+    <!-- New Arrivals -->
+    <section class="section" style="background: var(--bg-card);">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">New <span>Arrivals</span></h2>
+                </div>
+            </div>
+            <div class="product-grid" id="newGrid"></div>
+        </div>
+    </section>
+
+    <!-- IoT Kits Promo -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">IoT <span>Project Kits</span></h2>
+                    <p class="section-sub">Complete kits with guides in Tamil & English</p>
+                </div>
+                <a href="products.html?category=IoT%20Project%20Kits" class="btn btn-outline btn-sm">Explore Kits</a>
+            </div>
+            <div class="product-grid" id="kitsGrid"></div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section class="section" style="background: var(--bg-card);">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Why Choose <span>Us</span></h2>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <h3>Tested Components</h3>
+                    <p>Every board and sensor is tested before shipping</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <h3>Affordable Pricing</h3>
+                    <p>Best prices for students and hobbyists</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📘</div>
+                    <h3>Beginner Friendly</h3>
+                    <p>Clear guides and support for first-time makers</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🗣️</div>
+                    <h3>Tamil / English Guides</h3>
+                    <p>Project documentation in both languages</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Secure Payments</h3>
+                    <p>Safe checkout with multiple payment options</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Fast Support</h3>
+                    <p>Quick response via WhatsApp & email</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="section">
+        <div class="container">
+            <div class="newsletter">
+                <h2>Stay Updated</h2>
+                <p>Get new product alerts, project ideas and exclusive offers</p>
+                <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+                    <input type="email" placeholder="Enter your email" required>
+                    <button type="submit" class="btn btn-primary">Subscribe</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <div id="footer"></div>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script>
+        document.getElementById("header").innerHTML = renderHeader("home");
+        document.getElementById("footer").innerHTML = renderFooter();
+        Cart.updateBadge();
+
+        async function loadHome() {
+            // Categories
+            const catRes = await API.getCategories();
+            if (catRes.success) {
+                document.getElementById("categoryGrid").innerHTML = catRes.data.map(c => `
+                    <a href="products.html?category=${encodeURIComponent(c.name)}" class="category-card">
+                        <img src="${c.image_url}" alt="${c.name}" loading="lazy">
+                        <h3>${c.name}</h3>
+                        <span class="btn btn-outline btn-sm">View Products</span>
+                    </a>
+                `).join("");
+            }
+
+            // Featured
+            const feat = await API.getFeaturedProducts();
+            document.getElementById("featuredGrid").innerHTML = feat.success
+                ? feat.data.slice(0, 8).map(productCardHTML).join("")
+                : "<p>Unable to load products.</p>";
+
+            // Best sellers
+            const best = await API.getBestSellers();
+            document.getElementById("bestGrid").innerHTML = best.success
+                ? best.data.slice(0, 4).map(productCardHTML).join("")
+                : "";
+
+            // New arrivals
+            const neu = await API.getNewArrivals();
+            document.getElementById("newGrid").innerHTML = neu.success
+                ? neu.data.slice(0, 4).map(productCardHTML).join("")
+                : "";
+
+            // Kits
+            const kits = await API.getProducts({ category: "IoT Project Kits" });
+            document.getElementById("kitsGrid").innerHTML = kits.success
+                ? kits.data.map(productCardHTML).join("")
+                : "";
+        }
+
+        function subscribeNewsletter(e) {
+            e.preventDefault();
+            Utils.toast("Thanks for subscribing! (Demo mode)", "success");
+            e.target.reset();
+        }
+
+        loadHome();
+    </script>
+</body>
+</html>

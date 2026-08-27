@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product – Pradeep Tech Verse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header"></div>
+
+    <div class="container" style="padding-top:2rem;padding-bottom:3rem">
+        <div id="productDetail">
+            <div class="loader-wrap"><div class="spinner"></div><p>Loading product...</p></div>
+        </div>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script>
+        document.getElementById("header").innerHTML = renderHeader("products");
+        document.getElementById("footer").innerHTML = renderFooter();
+        Cart.updateBadge();
+
+        let product = null;
+
+        async function load() {
+            const id = Utils.getParam("id");
+            if (!id) {
+                document.getElementById("productDetail").innerHTML = `<div class="empty-state"><h2>Product not found</h2><a href="products.html" class="btn btn-primary">Browse Products</a></div>`;
+                return;
+            }
+            const res = await API.getProductById(id);
+            if (!res.success || !res.data) {
+                document.getElementById("productDetail").innerHTML = `<div class="empty-state"><h2>Product not found</h2><p>${res.message || ""}</p><a href="products.html" class="btn btn-primary">Browse Products</a></div>`;
+                return;
+            }
+            product = res.data;
+            document.title = product.name + " – Pradeep Tech Verse";
+            render();
+        }
+
+        function render() {
+            const p = product;
+            const disc = Utils.discountPercent(p.original_price, p.selling_price);
+            const stock = Utils.stockLabel(p.stock, p.minimum_stock);
+
+            document.getElementById("productDetail").innerHTML = `
+            <div class="breadcrumb" style="margin-bottom:1.5rem">
+                <a href="index.html">Home</a> / <a href="products.html">Products</a> / <a href="products.html?category=${encodeURIComponent(p.category)}">${p.category}</a> / <span>${p.name}</span>
+            </div>
+            <div class="product-detail">
+                <div class="product-gallery">
+                    <img src="${p.image_url}" alt="${p.name}" id="mainImage">
+                </div>
+                <div class="detail-info">
+                    <h1>${p.name}</h1>
+                    <div class="detail-meta">
+                        <span>ID: ${p.product_id}</span>
+                        <span>SKU: ${p.sku || "—"}</span>
+                        <span>Brand: ${p.brand || "—"}</span>
+                        <span>Category: ${p.category}</span>
+                    </div>
+                    <div class="detail-price">
+                        <span class="price-current">${Utils.formatPrice(p.selling_price)}</span>
+                        ${p.original_price > p.selling_price ? `<span class="price-original">${Utils.formatPrice(p.original_price)}</span>` : ""}
+                        ${disc > 0 ? `<span class="price-discount">${disc}% OFF</span>` : ""}
+                    </div>
+                    <div class="stock-status ${stock.class}" style="margin-bottom:1rem">${stock.text}${p.stock > 0 ? ` (${p.stock} available)` : ""}</div>
+                    <p style="color:var(--text-muted);margin-bottom:1.25rem">${p.short_description || ""}</p>
+                    
+                    <div class="qty-control" style="margin-bottom:1rem">
+                        <span style="margin-right:0.5rem;color:var(--text-muted)">Qty:</span>
+                        <button type="button" onclick="changeQty(-1)">−</button>
+                        <span id="qtyVal">1</span>
+                        <button type="button" onclick="changeQty(1)">+</button>
+                    </div>
+                    
+                    <div class="detail-actions">
+                        <button class="btn btn-primary" onclick="doAddToCart()" ${p.stock <= 0 ? "disabled" : ""}>Add to Cart</button>
+                        <button class="btn btn-accent" onclick="doBuyNow()" ${p.stock <= 0 ? "disabled" : ""}>Buy Now</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top:3rem">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="desc">Description</button>
+                    <button class="tab-btn" data-tab="specs">Specifications</button>
+                    <button class="tab-btn" data-tab="box">What's in the Box</button>
+                    <button class="tab-btn" data-tab="guides">Technical Guides</button>
+                </div>
+                <div class="tab-content" id="tab-desc">${p.description || "No description available."}</div>
+                <div class="tab-content" id="tab-specs" style="display:none">
+                    <pre style="white-space:pre-wrap;font-family:inherit">${p.specifications || "No specifications listed."}</pre>
+                </div>
+                <div class="tab-content" id="tab-box" style="display:none">
+                    <pre style="white-space:pre-wrap;font-family:inherit">${p.box_contents || "Not specified."}</pre>
+                </div>
+                <div class="tab-content" id="tab-guides" style="display:none">
+                    ${p.guide_url ? `<p><a href="${p.guide_url}" target="_blank" class="btn btn-outline btn-sm">📄 Download PDF Guide</a></p>` : "<p>No PDF guide available.</p>"}
+                    ${p.youtube_url ? `<p style="margin-top:1rem"><a href="${p.youtube_url}" target="_blank" class="btn btn-outline btn-sm">▶ YouTube Tutorial</a></p>` : ""}
+                    ${p.warranty ? `<p style="margin-top:1rem"><strong>Warranty:</strong> ${p.warranty}</p>` : ""}
+                </div>
+            </div>`;
+
+            // Tab switching
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+                    document.querySelectorAll(".tab-content").forEach(c => c.style.display = "none");
+                    btn.classList.add("active");
+                    document.getElementById("tab-" + btn.dataset.tab).style.display = "block";
+                });
+            });
+        }
+
+        function changeQty(delta) {
+            const el = document.getElementById("qtyVal");
+            let q = parseInt(el.textContent) + delta;
+            if (q < 1) q = 1;
+            if (product && q > product.stock) q = product.stock;
+            el.textContent = q;
+        }
+
+        function doAddToCart() {
+            const qty = parseInt(document.getElementById("qtyVal").textContent) || 1;
+            const result = Cart.add(product, qty);
+            Utils.toast(result.message, result.success ? "success" : "error");
+        }
+
+        function doBuyNow() {
+            doAddToCart();
+            window.location.href = "checkout.html";
+        }
+
+        load();
+    </script>
+</body>
+</html>

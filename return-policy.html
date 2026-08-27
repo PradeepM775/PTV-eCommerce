@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Return & Refund Policy – Pradeep Tech Verse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header"></div>
+    <div class="container" style="padding-top:2rem;padding-bottom:3rem">
+        <div class="page-hero"><h1>Return & Refund Policy</h1></div>
+        <div class="policy-content">
+            <p>We accept returns for defective or damaged products within 7 days of delivery. Products must be unused and in original packaging.</p>
+            <h2>How to Request a Return</h2>
+            <ul>
+                <li>Contact us via email or WhatsApp with Order ID and photos of the issue.</li>
+                <li>Once approved, we will arrange pickup or provide return instructions.</li>
+            </ul>
+            <h2>Refunds</h2>
+            <p>Refunds are processed within 5–7 business days after we receive and inspect the returned item. Refunds go to the original payment method.</p>
+        </div>
+    </div>
+    <div id="footer"></div>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script>
+        document.getElementById("header").innerHTML = renderHeader();
+        document.getElementById("footer").innerHTML = renderFooter();
+        Cart.updateBadge();
+    </script>
+</body>
+</html>

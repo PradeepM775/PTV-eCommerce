@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Placed – Pradeep Tech Verse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header"></div>
+    <div class="container">
+        <div class="empty-state" style="padding:5rem 1rem">
+            <div class="icon" style="color:var(--success)">✓</div>
+            <h2>Order Placed Successfully!</h2>
+            <p>Thank you for shopping with Pradeep Tech Verse.</p>
+            <p style="font-size:1.1rem;margin:1rem 0">Order ID: <strong id="orderId"></strong></p>
+            <p style="color:var(--text-muted);margin-bottom:2rem">You will receive a confirmation email shortly.</p>
+            <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+                <a href="#" id="trackLink" class="btn btn-primary">Track Order</a>
+                <a href="products.html" class="btn btn-outline">Continue Shopping</a>
+            </div>
+        </div>
+    </div>
+    <div id="footer"></div>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script>
+        document.getElementById("header").innerHTML = renderHeader();
+        document.getElementById("footer").innerHTML = renderFooter();
+        const oid = Utils.getParam("order_id") || "—";
+        document.getElementById("orderId").textContent = oid;
+        document.getElementById("trackLink").href = "track-order.html?order_id=" + encodeURIComponent(oid);
+    </script>
+</body>
+</html>

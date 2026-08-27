@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us – Pradeep Tech Verse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header"></div>
+    <div class="container" style="padding-top:2rem;padding-bottom:3rem">
+        <div class="page-hero">
+            <h1>About Pradeep Tech Verse</h1>
+            <div class="breadcrumb"><a href="index.html">Home</a> / <span>About</span></div>
+        </div>
+        <div class="policy-content">
+            <p>Pradeep Tech Verse is a technology-focused e-commerce store dedicated to IoT components, electronics, development boards and complete project kits.</p>
+            <p>We believe every student and maker deserves access to quality, tested components at affordable prices — along with clear documentation in Tamil and English.</p>
+            <h2>Our Mission</h2>
+            <p>To empower makers, students and professionals to build, learn and innovate with reliable electronics and IoT solutions.</p>
+            <h2>What We Offer</h2>
+            <ul>
+                <li>ESP32 & ESP8266 development boards</li>
+                <li>Arduino and compatible boards</li>
+                <li>Sensors, modules and relays</li>
+                <li>Complete IoT project kits with guides</li>
+                <li>Cables, breadboards and accessories</li>
+            </ul>
+            <h2>Why Us</h2>
+            <ul>
+                <li>Tested components before shipping</li>
+                <li>Competitive pricing for students</li>
+                <li>Project guides in Tamil & English</li>
+                <li>Fast customer support via WhatsApp</li>
+            </ul>
+        </div>
+    </div>
+    <div id="footer"></div>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script>
+        document.getElementById("header").innerHTML = renderHeader("about");
+        document.getElementById("footer").innerHTML = renderFooter();
+        Cart.updateBadge();
+    </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Failed – Pradeep Tech Verse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header"></div>
+    <div class="container">
+        <div class="empty-state" style="padding:5rem 1rem">
+            <div class="icon" style="color:var(--danger)">✕</div>
+            <h2>Payment Failed</h2>
+            <p>Something went wrong with your payment. Your cart is still saved.</p>
+            <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem">
+                <a href="checkout.html" class="btn btn-primary">Try Again</a>
+                <a href="cart.html" class="btn btn-outline">Back to Cart</a>
+            </div>
+        </div>
+    </div>
+    <div id="footer"></div>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script>
+        document.getElementById("header").innerHTML = renderHeader();
+        document.getElementById("footer").innerHTML = renderFooter();
+    </script>
+</body>
+</html>

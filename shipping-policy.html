@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipping Policy – Pradeep Tech Verse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header"></div>
+    <div class="container" style="padding-top:2rem;padding-bottom:3rem">
+        <div class="page-hero"><h1>Shipping Policy</h1></div>
+        <div class="policy-content">
+            <p>Orders are typically processed within 1–2 business days. Delivery timelines depend on your location and usually range from 3–7 business days across India.</p>
+            <h2>Shipping Charges</h2>
+            <ul>
+                <li>Standard shipping: ₹49</li>
+                <li>Free shipping on orders above ₹999</li>
+            </ul>
+            <h2>Tracking</h2>
+            <p>Once shipped, you will receive tracking details via email/SMS. You can also use the Track Order page on our website.</p>
+        </div>
+    </div>
+    <div id="footer"></div>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script>
+        document.getElementById("header").innerHTML = renderHeader();
+        document.getElementById("footer").innerHTML = renderFooter();
+        Cart.updateBadge();
+    </script>
+</body>
+</html>

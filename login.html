@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login – Pradeep Tech Verse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header"></div>
+
+    <div class="auth-page">
+        <div class="auth-card">
+            <h1>Welcome Back</h1>
+            <p class="subtitle">Login with email OTP – no password needed</p>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" class="form-control" required placeholder="you@example.com">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Send OTP</button>
+            </form>
+
+            <div class="auth-divider">or</div>
+            <button class="btn btn-outline btn-block" onclick="Utils.toast('Google Sign-In will be enabled after setup', 'info')">
+                Continue with Google
+            </button>
+
+            <p style="text-align:center;margin-top:1.5rem;font-size:0.9rem;color:var(--text-muted)">
+                New here? <a href="signup.html">Create account</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script>
+        document.getElementById("header").innerHTML = renderHeader();
+        document.getElementById("footer").innerHTML = renderFooter();
+        Cart.updateBadge();
+
+        if (Auth.isLoggedIn()) {
+            window.location.href = "account.html";
+        }
+
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = e.target.email.value.trim();
+            const btn = e.target.querySelector("button");
+            btn.disabled = true;
+            btn.textContent = "Sending...";
+
+            const res = await Auth.requestOTP(email);
+            if (res.success) {
+                Utils.toast(res.message, "success");
+                sessionStorage.setItem("ptv_otp_email", email);
+                window.location.href = "verify-otp.html";
+            } else {
+                Utils.toast(res.message, "error");
+                btn.disabled = false;
+                btn.textContent = "Send OTP";
+            }
+        });
+    </script>
+</body>
+</html>

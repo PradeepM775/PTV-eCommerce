@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products – Pradeep Tech Verse</title>
+    <meta name="description" content="Browse ESP32, Arduino, sensors, modules and IoT project kits.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header"></div>
+
+    <div class="container">
+        <div class="page-hero">
+            <h1>All Products</h1>
+            <div class="breadcrumb">
+                <a href="index.html">Home</a> / <span>Products</span>
+            </div>
+        </div>
+
+        <div class="filters-bar">
+            <input type="search" id="searchInput" placeholder="Search products..." class="form-control" style="max-width:220px">
+            <select id="filterCategory">
+                <option value="">All Categories</option>
+            </select>
+            <select id="filterStock">
+                <option value="">All Stock</option>
+                <option value="in">In Stock</option>
+                <option value="out">Out of Stock</option>
+            </select>
+            <select id="filterFlag">
+                <option value="">All</option>
+                <option value="best">Best Sellers</option>
+                <option value="new">New Arrivals</option>
+                <option value="featured">Featured</option>
+            </select>
+            <select id="sortBy">
+                <option value="newest">Newest</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="discount">Highest Discount</option>
+                <option value="popular">Popular</option>
+            </select>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+            <div class="loader-wrap"><div class="spinner"></div><p>Loading products...</p></div>
+        </div>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script>
+        document.getElementById("header").innerHTML = renderHeader("products");
+        document.getElementById("footer").innerHTML = renderFooter();
+        Cart.updateBadge();
+
+        let allProducts = [];
+
+        async function init() {
+            // Categories for filter
+            const catRes = await API.getCategories();
+            if (catRes.success) {
+                const sel = document.getElementById("filterCategory");
+                catRes.data.forEach(c => {
+                    sel.innerHTML += `<option value="${c.name}">${c.name}</option>`;
+                });
+            }
+
+            // Pre-select from URL
+            const urlCat = Utils.getParam("category");
+            const urlSearch = Utils.getParam("search");
+            if (urlCat) document.getElementById("filterCategory").value = urlCat;
+            if (urlSearch) document.getElementById("searchInput").value = urlSearch;
+
+            const res = await API.getProducts();
+            if (res.success) {
+                allProducts = res.data;
+                render();
+            } else {
+                document.getElementById("productGrid").innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">⚠️</div>
+                        <h2>Unable to load products</h2>
+                        <p>${res.message || "Please try again."}</p>
+                        <button class="btn btn-primary" onclick="location.reload()">Retry</button>
+                    </div>`;
+            }
+        }
+
+        function render() {
+            let list = [...allProducts];
+            const search = document.getElementById("searchInput").value.toLowerCase().trim();
+            const cat = document.getElementById("filterCategory").value;
+            const stock = document.getElementById("filterStock").value;
+            const flag = document.getElementById("filterFlag").value;
+            const sort = document.getElementById("sortBy").value;
+
+            if (search) {
+                list = list.filter(p =>
+                    p.name.toLowerCase().includes(search) ||
+                    p.category.toLowerCase().includes(search) ||
+                    (p.brand || "").toLowerCase().includes(search)
+                );
+            }
+            if (cat) list = list.filter(p => p.category === cat);
+            if (stock === "in") list = list.filter(p => p.stock > 0);
+            if (stock === "out") list = list.filter(p => p.stock <= 0);
+            if (flag === "best") list = list.filter(p => p.best_seller);
+            if (flag === "new") list = list.filter(p => p.new_arrival);
+            if (flag === "featured") list = list.filter(p => p.featured);
+
+            if (sort === "price-asc") list.sort((a, b) => a.selling_price - b.selling_price);
+            else if (sort === "price-desc") list.sort((a, b) => b.selling_price - a.selling_price);
+            else if (sort === "discount") list.sort((a, b) => Utils.discountPercent(b.original_price, b.selling_price) - Utils.discountPercent(a.original_price, a.selling_price));
+            else if (sort === "popular") list.sort((a, b) => (b.best_seller ? 1 : 0) - (a.best_seller ? 1 : 0));
+            else list.sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
+
+            const grid = document.getElementById("productGrid");
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column:1/-1">
+                        <div class="icon">📦</div>
+                        <h2>No products found</h2>
+                        <p>Try changing filters or search terms.</p>
+                        <a href="products.html" class="btn btn-primary">Clear Filters</a>
+                    </div>`;
+            } else {
+                grid.innerHTML = list.map(productCardHTML).join("");
+            }
+        }
+
+        document.getElementById("searchInput").addEventListener("input", Utils.debounce(render, 250));
+        ["filterCategory", "filterStock", "filterFlag", "sortBy"].forEach(id => {
+            document.getElementById(id).addEventListener("change", render);
+        });
+
+        init();
+    </script>
+</body>
+</html>

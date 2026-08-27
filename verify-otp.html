@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP – Pradeep Tech Verse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header"></div>
+
+    <div class="auth-page">
+        <div class="auth-card">
+            <h1>Enter OTP</h1>
+            <p class="subtitle">We sent a 6-digit code to <strong id="emailDisplay"></strong></p>
+
+            <div class="otp-inputs" id="otpInputs">
+                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+            </div>
+
+            <div class="otp-timer" id="otpTimer">OTP expires in <span id="timer">05:00</span></div>
+
+            <button class="btn btn-primary btn-block" id="verifyBtn" onclick="verify()">Verify OTP</button>
+            <button class="btn btn-outline btn-block" style="margin-top:0.75rem" id="resendBtn" onclick="resend()" disabled>Resend OTP</button>
+
+            <p style="text-align:center;margin-top:1rem;font-size:0.85rem;color:var(--text-dim)">
+                Demo mode: use <strong>123456</strong>
+            </p>
+        </div>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script>
+        document.getElementById("header").innerHTML = renderHeader();
+        document.getElementById("footer").innerHTML = renderFooter();
+
+        const email = sessionStorage.getItem("ptv_otp_email");
+        if (!email) {
+            window.location.href = "login.html";
+        }
+        document.getElementById("emailDisplay").textContent = email;
+
+        // OTP inputs UX
+        const inputs = document.querySelectorAll("#otpInputs input");
+        inputs.forEach((inp, i) => {
+            inp.addEventListener("input", () => {
+                if (inp.value && i < inputs.length - 1) inputs[i + 1].focus();
+            });
+            inp.addEventListener("keydown", (e) => {
+                if (e.key === "Backspace" && !inp.value && i > 0) inputs[i - 1].focus();
+            });
+        });
+        inputs[0].focus();
+
+        // Timer
+        let remaining = CONFIG.OTP_EXPIRY_MINUTES * 60;
+        const timerEl = document.getElementById("timer");
+        const resendBtn = document.getElementById("resendBtn");
+        const interval = setInterval(() => {
+            remaining--;
+            const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+            const s = String(remaining % 60).padStart(2, "0");
+            timerEl.textContent = `${m}:${s}`;
+            if (remaining <= 0) {
+                clearInterval(interval);
+                timerEl.textContent = "Expired";
+                resendBtn.disabled = false;
+            }
+        }, 1000);
+
+        async function verify() {
+            const otp = [...inputs].map(i => i.value).join("");
+            if (otp.length !== 6) {
+                Utils.toast("Enter complete 6-digit OTP", "error");
+                return;
+            }
+            const btn = document.getElementById("verifyBtn");
+            btn.disabled = true;
+            btn.textContent = "Verifying...";
+
+            const extra = {
+                name: sessionStorage.getItem("ptv_signup_name") || "",
+                phone: sessionStorage.getItem("ptv_signup_phone") || ""
+            };
+            const res = await Auth.verifyOTP(email, otp, extra);
+            if (res.success) {
+                sessionStorage.removeItem("ptv_otp_email");
+                sessionStorage.removeItem("ptv_signup_name");
+                sessionStorage.removeItem("ptv_signup_phone");
+                Utils.toast("Login successful!", "success");
+                setTimeout(() => window.location.href = "account.html", 800);
+            } else {
+                Utils.toast(res.message, "error");
+                btn.disabled = false;
+                btn.textContent = "Verify OTP";
+            }
+        }
+
+        async function resend() {
+            resendBtn.disabled = true;
+            const res = await Auth.requestOTP(email);
+            if (res.success) {
+                Utils.toast("OTP resent", "success");
+                remaining = CONFIG.OTP_EXPIRY_MINUTES * 60;
+            } else {
+                Utils.toast(res.message, "error");
+                resendBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

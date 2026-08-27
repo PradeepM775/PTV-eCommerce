@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us – Pradeep Tech Verse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header"></div>
+    <div class="container" style="padding-top:2rem;padding-bottom:3rem">
+        <div class="page-hero">
+            <h1>Contact Us</h1>
+            <div class="breadcrumb"><a href="index.html">Home</a> / <span>Contact</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;max-width:900px" class="contact-layout">
+            <div class="auth-card" style="max-width:100%">
+                <h2 style="margin-bottom:1.25rem;font-size:1.2rem">Send a Message</h2>
+                <form onsubmit="event.preventDefault();Utils.toast('Message sent (demo)! We will reply soon.','success');this.reset();">
+                    <div class="form-group"><label>Name</label><input type="text" class="form-control" required></div>
+                    <div class="form-group"><label>Email</label><input type="email" class="form-control" required></div>
+                    <div class="form-group"><label>Message</label><textarea class="form-control" rows="4" required></textarea></div>
+                    <button type="submit" class="btn btn-primary btn-block">Send</button>
+                </form>
+            </div>
+            <div>
+                <div class="feature-card" style="text-align:left;margin-bottom:1rem">
+                    <h3>📧 Email</h3>
+                    <p><a href="mailto:support@pradeeptechverse.com">support@pradeeptechverse.com</a></p>
+                </div>
+                <div class="feature-card" style="text-align:left;margin-bottom:1rem">
+                    <h3>📱 WhatsApp</h3>
+                    <p><a href="https://wa.me/919999999999" target="_blank">Chat on WhatsApp</a></p>
+                </div>
+                <div class="feature-card" style="text-align:left">
+                    <h3>📍 Location</h3>
+                    <p>Chennai, Tamil Nadu, India</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="footer"></div>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script>
+        document.getElementById("header").innerHTML = renderHeader("contact");
+        document.getElementById("footer").innerHTML = renderFooter();
+        Cart.updateBadge();
+    </script>
+    <style>@media(max-width:700px){.contact-layout{grid-template-columns:1fr!important}}</style>
+</body>
+</html>
