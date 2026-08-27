@@ -6,6 +6,11 @@
  */
 
 const API = {
+    _cache: {},
+    _cacheTTL: 45000,
+
+    clearCache() { this._cache = {}; },
+
     /**
      * Generic request helper
      */
@@ -13,14 +18,19 @@ const API = {
         const url = (CONFIG.APPS_SCRIPT_URL || "").trim();
         const urlMissing = !url || url.includes("YOUR_") || !url.startsWith("http");
 
-        // No real backend configured → local/demo data
-        if (urlMissing) {
-            return this._demoHandler(action, data);
+        const isRead = ["getProducts", "getCategories", "getProductById"].includes(action);
+        const cacheKey = isRead ? action + ":" + JSON.stringify(data || {}) : null;
+        if (cacheKey && this._cache[cacheKey] && Date.now() - this._cache[cacheKey].t < this._cacheTTL) {
+            return this._cache[cacheKey].v;
         }
 
-        // DEMO_MODE true but URL is set → still try live; on failure fall back to local
+        if (urlMissing) {
+            const result = await this._demoHandler(action, data);
+            if (cacheKey && result.success) this._cache[cacheKey] = { t: Date.now(), v: result };
+            return result;
+        }
+
         try {
-            // text/plain avoids CORS preflight issues with Google Apps Script
             const res = await fetch(url, {
                 method: "POST",
                 redirect: "follow",
@@ -35,6 +45,10 @@ const API = {
             } catch (parseErr) {
                 console.error("Apps Script non-JSON response:", text.slice(0, 200));
                 throw new Error("Apps Script returned invalid JSON. Redeploy Web App (Anyone access).");
+            }
+            if (cacheKey && json.success) this._cache[cacheKey] = { t: Date.now(), v: json };
+            if (["addProduct","updateProduct","deleteProduct","updateStock","addCategory","updateCategory","deleteCategory"].includes(action)) {
+                this.clearCache();
             }
             return json;
         } catch (err) {
@@ -156,8 +170,50 @@ const API = {
         return this.request("updateOrderStatus", { order_id: orderId, order_status: status });
     },
 
+    async adminUpdatePaymentStatus(orderId, paymentStatus) {
+        return this.request("updatePaymentStatus", { order_id: orderId, payment_status: paymentStatus });
+    },
+
     async adminGetCustomers() {
         return this.request("getCustomers");
+    },
+
+    async adminAddCustomer(data) {
+        return this.request("createUser", data);
+    },
+
+    getStoreSettings() {
+        const defaults = {
+            store_name: CONFIG.APP_NAME,
+            email: CONFIG.EMAIL,
+            phone: CONFIG.PHONE,
+            whatsapp: CONFIG.WHATSAPP,
+            address: CONFIG.ADDRESS,
+            ship_from_name: CONFIG.APP_NAME,
+            ship_from_phone: CONFIG.PHONE,
+            ship_from_address: CONFIG.ADDRESS,
+            shipping_fee: CONFIG.DEFAULT_SHIPPING,
+            free_shipping_min: CONFIG.FREE_SHIPPING_MIN,
+            // Payments
+            enable_cod: true,
+            enable_upi: true,
+            upi_id: "",
+            upi_name: CONFIG.APP_NAME,
+            upi_qr: "",
+            // Messaging / OTP
+            otp_from_email: CONFIG.EMAIL,
+            whatsapp_admin_number: CONFIG.WHATSAPP,
+            whatsapp_notify_customer: true
+        };
+        try {
+            const saved = JSON.parse(localStorage.getItem("ptv_settings") || "null");
+            return saved ? { ...defaults, ...saved } : defaults;
+        } catch { return defaults; }
+    },
+
+    saveStoreSettings(s) {
+        localStorage.setItem("ptv_settings", JSON.stringify(s));
+        return { success: true, message: "Settings saved" };
     },
 
     async adminGetCategories() {
@@ -176,9 +232,36 @@ const API = {
         return this.request("deleteCategory", { category_id: categoryId });
     },
 
+    async adminUpdateTracking(orderId, trackingNumber, courierName) {
+        return this.request("updateTracking", {
+            order_id: orderId,
+            tracking_number: trackingNumber,
+            courier_name: courierName || ""
+        });
+    },
+
+    async adminGetCoupons() {
+        return this.request("getCoupons");
+    },
+
+    async adminAddCoupon(coupon) {
+        return this.request("addCoupon", coupon);
+    },
+
+    async adminDeleteCoupon(code) {
+        return this.request("deleteCoupon", { code });
+    },
+
+    async validateCoupon(code, amount) {
+        return this.request("validateCoupon", { code, amount });
+    },
+
+    async adminGetReports() {
+        return this.request("getReports");
+    },
+
     // ========== PAYMENT PLACEHOLDERS (Razorpay ready) ==========
     async createPaymentOrder(amount, orderId) {
-        // In production: call backend to create Razorpay order
         return this.request("createPaymentOrder", { amount, order_id: orderId });
     },
 
@@ -188,11 +271,9 @@ const API = {
 
     // ========== DEMO HANDLER ==========
     _demoHandler(action, data) {
-        // Simulate network delay
+        // Minimal delay for snappy UI (was 300-700ms)
         return new Promise((resolve) => {
-            setTimeout(() => {
-                resolve(this._demoLogic(action, data));
-            }, 300 + Math.random() * 400);
+            setTimeout(() => resolve(this._demoLogic(action, data)), 40);
         });
     },
 
@@ -223,7 +304,7 @@ const API = {
                     : { success: false, message: "Product not found", data: null };
             }
             case "getCategories":
-                return { success: true, message: "OK", data: DEMO_CATEGORIES };
+                return { success: true, message: "OK", data: this._localCategories() };
 
             case "generateOTP":
                 // In real mode Apps Script generates & emails. Here we just acknowledge.
@@ -236,18 +317,23 @@ const API = {
                 }
                 return { success: false, message: "Invalid OTP. Try 123456 in demo mode.", data: null };
 
-            case "createUser":
-                return {
-                    success: true,
-                    message: "Account created",
-                    data: {
-                        user_id: "USR-" + Date.now(),
-                        name: data.name,
-                        email: data.email,
-                        phone: data.phone || "",
-                        email_verified: true
-                    }
+            case "createUser": {
+                const user = {
+                    user_id: "USR-" + Date.now(),
+                    name: data.name,
+                    email: data.email,
+                    phone: data.phone || "",
+                    address: data.address || "",
+                    email_verified: true,
+                    created_at: new Date().toISOString()
                 };
+                const users = JSON.parse(localStorage.getItem("ptv_users") || "[]");
+                if (!users.some(u => u.email === user.email)) {
+                    users.push(user);
+                    localStorage.setItem("ptv_users", JSON.stringify(users));
+                }
+                return { success: true, message: "Account created", data: user };
+            }
 
             case "getUser":
                 // Return mock user if exists in localStorage
@@ -304,6 +390,8 @@ const API = {
 
             case "adminGetDashboard": {
                 const prods = this._localProducts();
+                const orders = JSON.parse(localStorage.getItem("ptv_demo_orders") || "[]");
+                const customers = this._localCustomers();
                 return {
                     success: true,
                     message: "OK",
@@ -312,11 +400,12 @@ const API = {
                         total_stock: prods.reduce((s, p) => s + (Number(p.stock) || 0), 0),
                         low_stock: prods.filter(p => p.stock > 0 && p.stock <= (p.minimum_stock || 5)).length,
                         out_of_stock: prods.filter(p => p.stock <= 0).length,
-                        total_orders: (JSON.parse(localStorage.getItem("ptv_demo_orders") || "[]")).length,
-                        pending_orders: 0,
-                        delivered_orders: 0,
-                        total_sales: 0,
-                        today_orders: 0
+                        total_orders: orders.length,
+                        pending_orders: orders.filter(o => !["Delivered","Cancelled"].includes(o.order_status)).length,
+                        delivered_orders: orders.filter(o => o.order_status === "Delivered").length,
+                        total_sales: orders.reduce((s, o) => s + (Number(o.total) || 0), 0),
+                        today_orders: 0,
+                        total_customers: customers.length
                     }
                 };
             }
@@ -395,8 +484,132 @@ const API = {
                 return { success: false, message: "Order not found", data: null };
             }
 
+            case "updatePaymentStatus": {
+                const orders = JSON.parse(localStorage.getItem("ptv_demo_orders") || "[]");
+                const idx = orders.findIndex(o => o.order_id === data.order_id);
+                if (idx >= 0) {
+                    orders[idx].payment_status = data.payment_status;
+                    localStorage.setItem("ptv_demo_orders", JSON.stringify(orders));
+                    return { success: true, message: "Payment status updated", data: orders[idx] };
+                }
+                return { success: false, message: "Order not found", data: null };
+            }
+
+            case "updateTracking": {
+                const orders = JSON.parse(localStorage.getItem("ptv_demo_orders") || "[]");
+                const idx = orders.findIndex(o => o.order_id === data.order_id);
+                if (idx >= 0) {
+                    orders[idx].tracking_number = data.tracking_number;
+                    orders[idx].courier_name = data.courier_name || "";
+                    localStorage.setItem("ptv_demo_orders", JSON.stringify(orders));
+                    return { success: true, message: "Tracking updated", data: orders[idx] };
+                }
+                return { success: false, message: "Order not found", data: null };
+            }
+
+            case "getCoupons":
+                return { success: true, message: "OK", data: this._localCoupons() };
+
+            case "addCoupon": {
+                const list = this._localCoupons();
+                const code = String(data.code || "").toUpperCase().trim();
+                if (!code) return { success: false, message: "Code required", data: null };
+                if (list.some(c => c.code === code)) return { success: false, message: "Code exists", data: null };
+                const coupon = {
+                    code,
+                    type: data.type || "percent",
+                    value: Number(data.value) || 0,
+                    min_order: Number(data.min_order) || 0,
+                    max_uses: Number(data.max_uses) || 0,
+                    used: 0,
+                    status: data.status || "active",
+                    expires: data.expires || ""
+                };
+                list.push(coupon);
+                localStorage.setItem("ptv_coupons", JSON.stringify(list));
+                return { success: true, message: "Coupon added", data: coupon };
+            }
+
+            case "deleteCoupon": {
+                const list = this._localCoupons().filter(c => c.code !== String(data.code || "").toUpperCase());
+                localStorage.setItem("ptv_coupons", JSON.stringify(list));
+                return { success: true, message: "Deleted", data: null };
+            }
+
+            case "validateCoupon": {
+                const code = String(data.code || "").toUpperCase().trim();
+                const amount = Number(data.amount) || 0;
+                const c = this._localCoupons().find(x => x.code === code && x.status === "active");
+                if (!c) return { success: false, message: "Invalid coupon", data: null };
+                if (c.expires && new Date(c.expires) < new Date()) return { success: false, message: "Coupon expired", data: null };
+                if (c.min_order && amount < c.min_order) return { success: false, message: "Min order ₹" + c.min_order, data: null };
+                if (c.max_uses && c.used >= c.max_uses) return { success: false, message: "Coupon limit reached", data: null };
+                let discount = c.type === "fixed" ? c.value : Math.round(amount * c.value / 100);
+                discount = Math.min(discount, amount);
+                return { success: true, message: "OK", data: { code: c.code, discount, type: c.type, value: c.value } };
+            }
+
+            case "getReports": {
+                const orders = JSON.parse(localStorage.getItem("ptv_demo_orders") || "[]");
+                const prods = this._localProducts();
+                const byDay = {};
+                const byStatus = {};
+                let sales = 0;
+                orders.forEach(o => {
+                    const day = (o.created_at || "").slice(0, 10) || "unknown";
+                    byDay[day] = (byDay[day] || 0) + (Number(o.total) || 0);
+                    byStatus[o.order_status || "Unknown"] = (byStatus[o.order_status || "Unknown"] || 0) + 1;
+                    sales += Number(o.total) || 0;
+                });
+                return {
+                    success: true,
+                    message: "OK",
+                    data: {
+                        total_sales: sales,
+                        total_orders: orders.length,
+                        avg_order: orders.length ? Math.round(sales / orders.length) : 0,
+                        by_day: byDay,
+                        by_status: byStatus,
+                        top_products: prods.slice(0, 5).map(p => ({ name: p.name, stock: p.stock, price: p.selling_price })),
+                        low_stock: prods.filter(p => p.stock > 0 && p.stock <= (p.minimum_stock || 5)),
+                        out_of_stock: prods.filter(p => p.stock <= 0)
+                    }
+                };
+            }
+
             case "getCustomers":
-                return { success: true, message: "OK", data: [] };
+                return { success: true, message: "OK", data: this._localCustomers() };
+
+            case "addCategory": {
+                const cats = this._localCategories();
+                const cat = {
+                    category_id: data.category_id || ("cat-" + Date.now()),
+                    name: data.name,
+                    image_url: data.image_url || "",
+                    status: data.status || "active"
+                };
+                cats.push(cat);
+                localStorage.setItem("ptv_categories", JSON.stringify(cats));
+                this.clearCache();
+                return { success: true, message: "Category added", data: cat };
+            }
+
+            case "updateCategory": {
+                const cats = this._localCategories();
+                const i = cats.findIndex(c => c.category_id === data.category_id);
+                if (i < 0) return { success: false, message: "Not found", data: null };
+                cats[i] = { ...cats[i], ...data };
+                localStorage.setItem("ptv_categories", JSON.stringify(cats));
+                this.clearCache();
+                return { success: true, message: "Updated", data: cats[i] };
+            }
+
+            case "deleteCategory": {
+                let cats = this._localCategories().filter(c => c.category_id !== data.category_id);
+                localStorage.setItem("ptv_categories", JSON.stringify(cats));
+                this.clearCache();
+                return { success: true, message: "Deleted", data: null };
+            }
 
             case "createPaymentOrder":
                 return {
@@ -427,5 +640,62 @@ const API = {
 
     _saveLocalProducts(list) {
         localStorage.setItem("ptv_products", JSON.stringify(list));
+        this.clearCache();
+    },
+
+    _localCoupons() {
+        try {
+            const raw = localStorage.getItem("ptv_coupons");
+            if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        const seed = [
+            { code: "WELCOME10", type: "percent", value: 10, min_order: 199, max_uses: 100, used: 0, status: "active", expires: "" },
+            { code: "FLAT50", type: "fixed", value: 50, min_order: 499, max_uses: 50, used: 0, status: "active", expires: "" }
+        ];
+        localStorage.setItem("ptv_coupons", JSON.stringify(seed));
+        return seed;
+    },
+
+    _localCategories() {
+        try {
+            const raw = localStorage.getItem("ptv_categories");
+            if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        const seed = JSON.parse(JSON.stringify(DEMO_CATEGORIES));
+        localStorage.setItem("ptv_categories", JSON.stringify(seed));
+        return seed;
+    },
+
+    /** Merge Users sheet + unique customers from orders */
+    _localCustomers() {
+        let users = [];
+        try {
+            users = JSON.parse(localStorage.getItem("ptv_users") || "[]");
+        } catch (e) {}
+        const orders = JSON.parse(localStorage.getItem("ptv_demo_orders") || "[]");
+        const map = {};
+        users.forEach(u => {
+            if (u.email) map[u.email.toLowerCase()] = u;
+        });
+        orders.forEach(o => {
+            const key = (o.email || o.phone || "").toLowerCase();
+            if (!key) return;
+            if (!map[key]) {
+                map[key] = {
+                    user_id: "ORD-" + (o.order_id || Date.now()),
+                    name: o.name || "—",
+                    email: o.email || "",
+                    phone: o.phone || "",
+                    created_at: o.created_at || "",
+                    total_orders: 0,
+                    total_spend: 0
+                };
+            }
+            map[key].total_orders = (map[key].total_orders || 0) + 1;
+            map[key].total_spend = (map[key].total_spend || 0) + (Number(o.total) || 0);
+            if (o.name) map[key].name = o.name;
+            if (o.phone) map[key].phone = o.phone;
+        });
+        return Object.values(map);
     }
 };

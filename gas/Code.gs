@@ -11,7 +11,7 @@
 // Your Sheet + Drive IDs (Script Properties override if set)
 const SPREADSHEET_ID = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID") || "1sMdFdhBih2-3OK_l0YBvriZh2CjCF6xPs6q7xi1aS_w";
 const ADMIN_USER = PropertiesService.getScriptProperties().getProperty("ADMIN_USERNAME") || "admin";
-const ADMIN_PASS = PropertiesService.getScriptProperties().getProperty("ADMIN_PASSWORD") || "admin123";
+const ADMIN_PASS = PropertiesService.getScriptProperties().getProperty("ADMIN_PASSWORD") || "Smart@321";
 const DRIVE_FOLDER_ID = PropertiesService.getScriptProperties().getProperty("DRIVE_FOLDER_ID") || "1DkaSDVKJFLgplDzEI3WIA06LoqhrmsBk";
 const OTP_EXPIRY_MS = 5 * 60 * 1000;
 const MAX_OTP_ATTEMPTS = 5;
@@ -53,8 +53,11 @@ function doPost(e) {
       case "updateStock": result = updateStock(body.product_id, body.stock); break;
       case "getOrders": result = getOrders(); break;
       case "updateOrderStatus": result = updateOrderStatus(body.order_id, body.order_status); break;
+      case "updatePaymentStatus": result = updatePaymentStatus(body.order_id, body.payment_status); break;
       case "getCustomers": result = getCustomers(); break;
       case "addCategory": result = addCategory(body); break;
+      case "updateCategory": result = updateCategory(body); break;
+      case "deleteCategory": result = deleteCategory(body.category_id); break;
       case "uploadImage": result = uploadImage(body); break;
       case "createPaymentOrder": result = createPaymentOrder(body); break;
       case "verifyPayment": result = verifyPayment(body); break;
@@ -427,6 +430,54 @@ function updateOrderStatus(orderId, status) {
     }
   }
   return { success: false, message: "Order not found", data: null };
+}
+
+function updatePaymentStatus(orderId, paymentStatus) {
+  const sheet = getSheet("Orders");
+  const values = sheet.getDataRange().getValues();
+  const idIdx = values[0].indexOf("order_id");
+  const payIdx = values[0].indexOf("payment_status");
+  const upIdx = values[0].indexOf("updated_at");
+  for (let i = 1; i < values.length; i++) {
+    if (values[i][idIdx] === orderId) {
+      if (payIdx >= 0) sheet.getRange(i + 1, payIdx + 1).setValue(paymentStatus);
+      if (upIdx >= 0) sheet.getRange(i + 1, upIdx + 1).setValue(new Date().toISOString());
+      return { success: true, message: "Payment status updated", data: null };
+    }
+  }
+  return { success: false, message: "Order not found", data: null };
+}
+
+function updateCategory(data) {
+  const sheet = getSheet("Categories");
+  const values = sheet.getDataRange().getValues();
+  if (values.length < 1) return { success: false, message: "No categories", data: null };
+  const idIdx = values[0].indexOf("category_id");
+  for (let i = 1; i < values.length; i++) {
+    if (String(values[i][idIdx]) === String(data.category_id)) {
+      const headers = values[0];
+      headers.forEach(function(h, col) {
+        if (data[h] !== undefined && h !== "category_id") {
+          sheet.getRange(i + 1, col + 1).setValue(data[h]);
+        }
+      });
+      return { success: true, message: "Category updated", data: null };
+    }
+  }
+  return { success: false, message: "Category not found", data: null };
+}
+
+function deleteCategory(categoryId) {
+  const sheet = getSheet("Categories");
+  const values = sheet.getDataRange().getValues();
+  const idIdx = values[0].indexOf("category_id");
+  for (let i = 1; i < values.length; i++) {
+    if (String(values[i][idIdx]) === String(categoryId)) {
+      sheet.deleteRow(i + 1);
+      return { success: true, message: "Category deleted", data: null };
+    }
+  }
+  return { success: false, message: "Category not found", data: null };
 }
 
 // ========== ADMIN ==========

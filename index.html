@@ -4,151 +4,107 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pradeep Tech Verse – IoT Boards, Sensors & Project Kits</title>
-    <meta name="description" content="Shop ESP32, ESP8266, Arduino, sensors, modules and complete IoT project kits at Pradeep Tech Verse. Affordable, tested components with Tamil & English guides.">
-    <meta property="og:title" content="Pradeep Tech Verse – Build. Learn. Innovate.">
-    <meta property="og:description" content="Technology + IoT Components + Electronics + Project Kits">
-    <meta property="og:type" content="website">
+    <meta name="description" content="Shop ESP32, Arduino, sensors, modules and IoT project kits. Tested components with guides for students and makers.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+      .trust-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem 2rem;padding:1rem;background:var(--bg-card);border-bottom:1px solid var(--border);font-size:0.85rem;color:var(--text-muted)}
+      .trust-bar span{display:flex;align-items:center;gap:0.4rem}
+      .home-cta{background:linear-gradient(135deg,rgba(0,212,255,0.12),rgba(0,255,136,0.06));border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.75rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+      .skeleton-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem}
+      .skel{height:280px;border-radius:var(--radius);background:linear-gradient(90deg,var(--bg-elevated),var(--bg-card),var(--bg-elevated));background-size:200% 100%;animation:shimmer 1.2s infinite}
+      @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    </style>
 </head>
 <body>
     <div id="header"></div>
 
-    <!-- Hero -->
     <section class="hero">
         <div class="container">
             <div class="hero-content">
-                <span class="hero-badge">🚀 IoT & Electronics Store</span>
+                <span class="hero-badge">IoT · Electronics · Project Kits</span>
                 <h1>Build. Learn. Innovate.</h1>
-                <p>Shop IoT boards, sensors, electronics components and complete project kits from Pradeep Tech Verse. Perfect for students, makers and professionals.</p>
+                <p>ESP32, Arduino, sensors and complete IoT kits — tested components for students, makers and pros.</p>
                 <div class="hero-btns">
-                    <a href="products.html" class="btn btn-primary">Shop Now</a>
-                    <a href="products.html?category=IoT%20Project%20Kits" class="btn btn-outline">Explore IoT Kits</a>
+                    <a href="products.html" class="btn btn-primary">Shop Products</a>
+                    <a href="track-order.html" class="btn btn-outline">Track Order</a>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Categories -->
+    <div class="trust-bar">
+        <span>✅ Tested components</span>
+        <span>📦 COD + UPI</span>
+        <span>📘 Tamil & English guides</span>
+        <span>🚚 Fast dispatch</span>
+        <span>💬 WhatsApp support</span>
+    </div>
+
     <section class="section">
         <div class="container">
             <div class="section-header">
                 <div>
                     <h2 class="section-title">Shop by <span>Category</span></h2>
-                    <p class="section-sub">Find exactly what you need for your next project</p>
+                    <p class="section-sub">Boards, sensors, modules & kits</p>
                 </div>
-                <a href="categories.html" class="btn btn-outline btn-sm">View All</a>
+                <a href="categories.html" class="btn btn-outline btn-sm">All categories</a>
             </div>
             <div class="category-grid" id="categoryGrid">
-                <!-- filled by JS -->
+                <div class="skeleton-grid" style="grid-column:1/-1"><div class="skel" style="height:120px"></div><div class="skel" style="height:120px"></div><div class="skel" style="height:120px"></div><div class="skel" style="height:120px"></div></div>
             </div>
         </div>
     </section>
 
-    <!-- Featured -->
-    <section class="section" style="background: var(--bg-card);">
+    <section class="section" style="background:var(--bg-card)">
         <div class="container">
             <div class="section-header">
                 <div>
                     <h2 class="section-title">Featured <span>Products</span></h2>
-                    <p class="section-sub">Hand-picked bestsellers for makers</p>
+                    <p class="section-sub">Popular picks for your next project</p>
                 </div>
-                <a href="products.html" class="btn btn-outline btn-sm">View All</a>
+                <a href="products.html" class="btn btn-outline btn-sm">View all</a>
             </div>
-            <div class="product-grid" id="featuredGrid"></div>
+            <div class="product-grid" id="featuredGrid">
+                <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+            </div>
         </div>
     </section>
 
-    <!-- Best Sellers -->
-    <section class="section">
-        <div class="container">
-            <div class="section-header">
-                <div>
-                    <h2 class="section-title">Best <span>Sellers</span></h2>
-                </div>
-            </div>
-            <div class="product-grid" id="bestGrid"></div>
-        </div>
-    </section>
-
-    <!-- New Arrivals -->
-    <section class="section" style="background: var(--bg-card);">
-        <div class="container">
-            <div class="section-header">
-                <div>
-                    <h2 class="section-title">New <span>Arrivals</span></h2>
-                </div>
-            </div>
-            <div class="product-grid" id="newGrid"></div>
-        </div>
-    </section>
-
-    <!-- IoT Kits Promo -->
     <section class="section">
         <div class="container">
             <div class="section-header">
                 <div>
                     <h2 class="section-title">IoT <span>Project Kits</span></h2>
-                    <p class="section-sub">Complete kits with guides in Tamil & English</p>
+                    <p class="section-sub">Complete kits with guides</p>
                 </div>
-                <a href="products.html?category=IoT%20Project%20Kits" class="btn btn-outline btn-sm">Explore Kits</a>
+                <a href="products.html?category=IoT%20Project%20Kits" class="btn btn-outline btn-sm">Explore kits</a>
             </div>
             <div class="product-grid" id="kitsGrid"></div>
         </div>
     </section>
 
-    <!-- Why Choose Us -->
-    <section class="section" style="background: var(--bg-card);">
+    <section class="section" style="background:var(--bg-card)">
         <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Why Choose <span>Us</span></h2>
-            </div>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">✅</div>
-                    <h3>Tested Components</h3>
-                    <p>Every board and sensor is tested before shipping</p>
+            <div class="home-cta">
+                <div>
+                    <h2 style="margin:0 0 0.35rem;font-size:1.25rem">Already ordered?</h2>
+                    <p style="margin:0;color:var(--text-muted);font-size:0.95rem">Track status, courier and delivery updates in one place.</p>
                 </div>
-                <div class="feature-card">
-                    <div class="feature-icon">💰</div>
-                    <h3>Affordable Pricing</h3>
-                    <p>Best prices for students and hobbyists</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">📘</div>
-                    <h3>Beginner Friendly</h3>
-                    <p>Clear guides and support for first-time makers</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🗣️</div>
-                    <h3>Tamil / English Guides</h3>
-                    <p>Project documentation in both languages</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🔒</div>
-                    <h3>Secure Payments</h3>
-                    <p>Safe checkout with multiple payment options</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">⚡</div>
-                    <h3>Fast Support</h3>
-                    <p>Quick response via WhatsApp & email</p>
-                </div>
+                <a href="track-order.html" class="btn btn-primary">Track Order</a>
             </div>
         </div>
     </section>
 
-    <!-- Newsletter -->
     <section class="section">
         <div class="container">
-            <div class="newsletter">
-                <h2>Stay Updated</h2>
-                <p>Get new product alerts, project ideas and exclusive offers</p>
-                <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
-                    <input type="email" placeholder="Enter your email" required>
-                    <button type="submit" class="btn btn-primary">Subscribe</button>
-                </form>
+            <div class="section-header"><h2 class="section-title">Why <span>Pradeep Tech Verse</span></h2></div>
+            <div class="features-grid">
+                <div class="feature-card"><div class="feature-icon">✅</div><h3>Tested before ship</h3><p>Boards and sensors checked for quality</p></div>
+                <div class="feature-card"><div class="feature-icon">📘</div><h3>Beginner guides</h3><p>Tamil & English project help</p></div>
+                <div class="feature-card"><div class="feature-icon">💳</div><h3>COD & UPI</h3><p>Pay on delivery or via UPI QR</p></div>
+                <div class="feature-card"><div class="feature-icon">💬</div><h3>Quick support</h3><p>WhatsApp help for orders & kits</p></div>
             </div>
         </div>
     </section>
@@ -163,51 +119,33 @@
     <script src="assets/js/components.js"></script>
     <script>
         document.getElementById("header").innerHTML = renderHeader("home");
-        document.getElementById("footer").innerHTML = renderFooter();
+        document.getElementById("footer").innerHTML = renderFooter(true);
         Cart.updateBadge();
 
         async function loadHome() {
-            // Categories
-            const catRes = await API.getCategories();
+            // Parallel fetch for speed
+            const [catRes, feat, kits] = await Promise.all([
+                API.getCategories(),
+                API.getFeaturedProducts(),
+                API.getProducts({ category: "IoT Project Kits" })
+            ]);
+
             if (catRes.success) {
-                document.getElementById("categoryGrid").innerHTML = catRes.data.map(c => `
+                document.getElementById("categoryGrid").innerHTML = (catRes.data || []).slice(0, 8).map(c => `
                     <a href="products.html?category=${encodeURIComponent(c.name)}" class="category-card">
-                        <img src="${c.image_url}" alt="${c.name}" loading="lazy">
+                        <img src="${c.image_url || ""}" alt="${c.name}" loading="lazy" onerror="this.style.opacity=0.3">
                         <h3>${c.name}</h3>
-                        <span class="btn btn-outline btn-sm">View Products</span>
                     </a>
-                `).join("");
+                `).join("") || "<p>No categories</p>";
             }
 
-            // Featured
-            const feat = await API.getFeaturedProducts();
             document.getElementById("featuredGrid").innerHTML = feat.success
-                ? feat.data.slice(0, 8).map(productCardHTML).join("")
-                : "<p>Unable to load products.</p>";
+                ? (feat.data || []).slice(0, 8).map(productCardHTML).join("") || "<p>No products yet</p>"
+                : "<p>Unable to load products</p>";
 
-            // Best sellers
-            const best = await API.getBestSellers();
-            document.getElementById("bestGrid").innerHTML = best.success
-                ? best.data.slice(0, 4).map(productCardHTML).join("")
-                : "";
-
-            // New arrivals
-            const neu = await API.getNewArrivals();
-            document.getElementById("newGrid").innerHTML = neu.success
-                ? neu.data.slice(0, 4).map(productCardHTML).join("")
-                : "";
-
-            // Kits
-            const kits = await API.getProducts({ category: "IoT Project Kits" });
             document.getElementById("kitsGrid").innerHTML = kits.success
-                ? kits.data.map(productCardHTML).join("")
+                ? (kits.data || []).slice(0, 4).map(productCardHTML).join("")
                 : "";
-        }
-
-        function subscribeNewsletter(e) {
-            e.preventDefault();
-            Utils.toast("Thanks for subscribing! (Demo mode)", "success");
-            e.target.reset();
         }
 
         loadHome();

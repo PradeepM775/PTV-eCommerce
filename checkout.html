@@ -6,10 +6,18 @@
     <title>Checkout – Pradeep Tech Verse</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+      .pay-option{border:1px solid var(--border);border-radius:var(--radius);padding:0.9rem 1rem;margin-bottom:0.65rem;cursor:pointer;transition:border-color .2s}
+      .pay-option:has(input:checked),.pay-option.active{border-color:var(--primary);background:rgba(0,212,255,0.06)}
+      .pay-option label{display:flex;align-items:center;gap:0.6rem;cursor:pointer;margin:0}
+      .upi-box{display:none;margin-top:0.75rem;padding:1rem;background:var(--bg-elevated);border-radius:var(--radius-sm);text-align:center}
+      .upi-box.show{display:block}
+      .upi-box img{max-width:180px;border-radius:8px;background:#fff;padding:8px}
+      .upi-id-copy{font-family:monospace;font-size:1rem;margin:0.5rem 0;word-break:break-all}
+    </style>
 </head>
 <body>
     <div id="header"></div>
-
     <div class="container" style="padding-top:2rem;padding-bottom:3rem">
         <div class="page-hero">
             <h1>Checkout</h1>
@@ -17,7 +25,6 @@
         </div>
         <div id="checkoutContent"></div>
     </div>
-
     <div id="footer"></div>
 
     <script src="assets/js/config.js"></script>
@@ -33,6 +40,9 @@
 
         const user = Auth.getUser();
         const items = Cart.get();
+        const store = API.getStoreSettings();
+        const shippingFee = Number(store.shipping_fee) || CONFIG.DEFAULT_SHIPPING;
+        const freeMin = Number(store.free_shipping_min) || CONFIG.FREE_SHIPPING_MIN;
 
         if (items.length === 0) {
             document.getElementById("checkoutContent").innerHTML = `
@@ -46,8 +56,36 @@
 
         function renderCheckout() {
             const subtotal = Cart.subtotal();
-            const shipping = subtotal >= CONFIG.FREE_SHIPPING_MIN ? 0 : CONFIG.DEFAULT_SHIPPING;
+            const shipping = subtotal >= freeMin ? 0 : shippingFee;
             const total = subtotal + shipping;
+            const enableCod = store.enable_cod !== false;
+            const enableUpi = store.enable_upi !== false && store.upi_id;
+            let defaultPay = enableUpi ? "upi" : (enableCod ? "cod" : "cod");
+
+            let payHtml = "";
+            if (enableUpi) {
+                payHtml += `
+                <div class="pay-option" onclick="selectPay('upi')">
+                    <label><input type="radio" name="payment" value="upi" ${defaultPay==="upi"?"checked":""}> UPI (GPay / PhonePe / Paytm)</label>
+                    <div class="upi-box ${defaultPay==="upi"?"show":""}" id="upiBox">
+                        ${store.upi_qr ? `<img src="${store.upi_qr}" alt="UPI QR">` : ""}
+                        <div class="upi-id-copy" id="upiIdText">${store.upi_id}</div>
+                        <p style="font-size:0.85rem;color:var(--text-muted);margin:0.35rem 0">${store.upi_name || store.store_name || ""}</p>
+                        <p style="font-size:0.8rem;color:var(--text-dim)">Scan QR or pay to UPI ID · Amount: <strong>${Utils.formatPrice(total)}</strong></p>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="event.preventDefault();copyUpi()">Copy UPI ID</button>
+                        <p style="font-size:0.75rem;color:var(--text-dim);margin-top:0.5rem">Pay பண்ணிட்டு Place Order அழுத்துங்க. Admin payment confirm பண்ணுவார்.</p>
+                    </div>
+                </div>`;
+            }
+            if (enableCod) {
+                payHtml += `
+                <div class="pay-option" onclick="selectPay('cod')">
+                    <label><input type="radio" name="payment" value="cod" ${defaultPay==="cod"?"checked":""}> Cash on Delivery (COD)</label>
+                </div>`;
+            }
+            if (!enableUpi && !enableCod) {
+                payHtml = `<p style="color:var(--text-muted)">Payment methods not configured. Contact store.</p>`;
+            }
 
             document.getElementById("checkoutContent").innerHTML = `
             <div class="cart-layout">
@@ -99,19 +137,9 @@
                             </div>
 
                             <h3 style="margin:1.5rem 0 1rem;font-size:1.1rem">Payment Method</h3>
-                            <div class="form-group">
-                                <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer">
-                                    <input type="radio" name="payment" value="demo" checked> Demo Payment (Test Mode)
-                                </label>
-                            </div>
-                            <div class="form-group">
-                                <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer">
-                                    <input type="radio" name="payment" value="cod"> Cash on Delivery
-                                </label>
-                            </div>
-                            <p style="font-size:0.8rem;color:var(--text-dim);margin-bottom:1rem">Razorpay (UPI / Cards / Net Banking) will be available after production setup.</p>
-                            
-                            <button type="submit" class="btn btn-primary btn-block">Place Order – ${Utils.formatPrice(total)}</button>
+                            ${payHtml}
+
+                            <button type="submit" class="btn btn-primary btn-block" style="margin-top:1rem">Place Order – ${Utils.formatPrice(total)}</button>
                         </form>
                     </div>
                 </div>
@@ -129,6 +157,27 @@
             </div>`;
 
             document.getElementById("checkoutForm").addEventListener("submit", placeOrder);
+            document.querySelectorAll('input[name="payment"]').forEach(r => {
+                r.addEventListener("change", () => selectPay(r.value));
+            });
+        }
+
+        function selectPay(val) {
+            const radio = document.querySelector(`input[name="payment"][value="${val}"]`);
+            if (radio) radio.checked = true;
+            const box = document.getElementById("upiBox");
+            if (box) box.classList.toggle("show", val === "upi");
+            document.querySelectorAll(".pay-option").forEach(el => {
+                const inp = el.querySelector('input[name="payment"]');
+                el.classList.toggle("active", inp && inp.value === val);
+            });
+        }
+
+        function copyUpi() {
+            const id = store.upi_id;
+            if (!id) return;
+            navigator.clipboard.writeText(id).then(() => Utils.toast("UPI ID copied", "success"))
+                .catch(() => Utils.toast(id, "info"));
         }
 
         async function placeOrder(e) {
@@ -136,17 +185,17 @@
             const form = e.target;
             const fd = new FormData(form);
             const paymentMethod = fd.get("payment");
+            if (!paymentMethod) {
+                Utils.toast("Select payment method", "error");
+                return;
+            }
             const subtotal = Cart.subtotal();
-            const shipping = subtotal >= CONFIG.FREE_SHIPPING_MIN ? 0 : CONFIG.DEFAULT_SHIPPING;
+            const shipping = subtotal >= freeMin ? 0 : shippingFee;
             const total = subtotal + shipping;
 
             const address = [
-                fd.get("address1"),
-                fd.get("address2"),
-                fd.get("city"),
-                fd.get("state"),
-                fd.get("pincode"),
-                fd.get("landmark")
+                fd.get("address1"), fd.get("address2"), fd.get("city"),
+                fd.get("state"), fd.get("pincode"), fd.get("landmark")
             ].filter(Boolean).join(", ");
 
             const orderData = {
@@ -162,8 +211,8 @@
                 discount: 0,
                 total,
                 payment_method: paymentMethod,
-                payment_id: paymentMethod === "demo" ? "demo_" + Date.now() : "",
-                payment_status: paymentMethod === "cod" ? "Pending" : "Paid",
+                payment_id: "",
+                payment_status: "Pending",
                 address
             };
 
@@ -171,17 +220,14 @@
             btn.disabled = true;
             btn.textContent = "Placing Order...";
 
-            // Demo payment flow
-            if (paymentMethod === "demo") {
-                // Simulate payment success
-                const payRes = await API.createPaymentOrder(total, "TEMP");
-                // In real: open Razorpay, then verify
-            }
-
             const res = await API.createOrder(orderData);
             if (res.success) {
                 Cart.clear();
-                window.location.href = `payment-success.html?order_id=${encodeURIComponent(res.data.order_id)}`;
+                const q = new URLSearchParams({
+                    order_id: res.data.order_id,
+                    method: paymentMethod
+                });
+                window.location.href = `payment-success.html?${q}`;
             } else {
                 Utils.toast(res.message || "Order failed", "error");
                 btn.disabled = false;

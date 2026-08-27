@@ -5,7 +5,7 @@
 const CONFIG = {
     APP_NAME: "Pradeep Tech Verse",
     TAGLINE: "Build. Learn. Innovate.",
-    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzDK5ftsZqJ06kaP0T9Z8YndHZDTy7Upm-W5QkdkiwvedyCgHP1apJukxI7-4VUaj_kCQ/exec", // Replace after deploying Apps Script
+    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycby-tr4V3SoNR74-83__17PxYZFHIGx8q_dECTJ6nt5ppW4r1qjfYykfCER_sfhC77npwA/exec", // Replace after deploying Apps Script
     CURRENCY: "INR",
     CURRENCY_SYMBOL: "₹",
     DEMO_MODE: false, // Set to false for production
