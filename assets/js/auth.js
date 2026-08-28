@@ -1,12 +1,11 @@
 /**
  * Pradeep Tech Verse - Authentication helpers
- * OTP flow & user session (LocalStorage for client-side session)
+ * OTP flow & user session (LocalStorage)
  */
 const Auth = {
     USER_KEY: "ptv_user",
     ADMIN_KEY: "ptv_admin_session",
 
-    // ===== Customer =====
     getUser() {
         try {
             return JSON.parse(localStorage.getItem(this.USER_KEY));
@@ -36,26 +35,45 @@ const Auth = {
         return API.generateOTP(email);
     },
 
+    /**
+     * Verify OTP then login/create user in one path.
+     * Minimizes sequential Apps Script round-trips.
+     */
     async verifyOTP(email, otp, extra = {}) {
         const res = await API.verifyOTP(email, otp);
         if (!res.success) return res;
 
-        // Create or fetch user
-        let userRes = await API.getUser(email);
-        if (!userRes.success || !userRes.data) {
-            userRes = await API.createUser({
-                name: extra.name || email.split("@")[0],
-                email,
-                phone: extra.phone || ""
-            });
+        // If backend returned user in verify response, use it
+        if (res.data && res.data.email) {
+            this.setUser(res.data);
+            return { success: true, message: "Login successful", data: res.data };
         }
+
+        // Single upsert call instead of getUser then createUser
+        const userRes = await API.createUser({
+            name: extra.name || email.split("@")[0],
+            email,
+            phone: extra.phone || "",
+            email_verified: true
+        });
+
         if (userRes.success && userRes.data) {
             this.setUser(userRes.data);
+            return userRes;
         }
-        return userRes;
+
+        // Fallback: local session so user is not blocked if sheet write lags
+        const localUser = {
+            user_id: "U-" + Date.now(),
+            name: extra.name || email.split("@")[0],
+            email,
+            phone: extra.phone || "",
+            email_verified: true
+        };
+        this.setUser(localUser);
+        return { success: true, message: "Login successful", data: localUser };
     },
 
-    // ===== Admin =====
     getAdminSession() {
         try {
             const s = JSON.parse(localStorage.getItem(this.ADMIN_KEY));

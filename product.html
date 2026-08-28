@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Product – Pradeep Tech Verse</title>
+    <title>Product – PRADEX</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -43,7 +43,7 @@
                 return;
             }
             product = res.data;
-            document.title = product.name + " – Pradeep Tech Verse";
+            document.title = product.name + " – PRADEX";
             render();
         }
 
@@ -58,7 +58,7 @@
             </div>
             <div class="product-detail">
                 <div class="product-gallery">
-                    <img src="${p.image_url}" alt="${p.name}" id="mainImage">
+                    <img src="${Utils.imageUrl(p.image_url, 1000) || Utils.placeholderImage(p.name)}" alt="${p.name}" id="mainImage" onerror="this.onerror=null;this.src='${Utils.placeholderImage(p.name)}'">
                 </div>
                 <div class="detail-info">
                     <h1>${p.name}</h1>

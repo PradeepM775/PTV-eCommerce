@@ -7,83 +7,169 @@
 
 const API = {
     _cache: {},
-    _cacheTTL: 45000,
+    _cacheTTL: 120000, // 2 min memory cache
+    _inflight: {},     // dedupe parallel identical requests
+    _SS_KEY: "ptv_api_cache_v1",
 
-    clearCache() { this._cache = {}; },
+    clearCache() {
+        this._cache = {};
+        try { sessionStorage.removeItem(this._SS_KEY); } catch (e) {}
+    },
+
+    _readSession(key) {
+        try {
+            const all = JSON.parse(sessionStorage.getItem(this._SS_KEY) || "{}");
+            const row = all[key];
+            if (row && Date.now() - row.t < this._cacheTTL) return row.v;
+        } catch (e) {}
+        return null;
+    },
+
+    _writeSession(key, value) {
+        try {
+            const all = JSON.parse(sessionStorage.getItem(this._SS_KEY) || "{}");
+            all[key] = { t: Date.now(), v: value };
+            // keep session small
+            const keys = Object.keys(all);
+            if (keys.length > 12) keys.slice(0, keys.length - 12).forEach(k => delete all[k]);
+            sessionStorage.setItem(this._SS_KEY, JSON.stringify(all));
+        } catch (e) {}
+    },
 
     /**
-     * Generic request helper
+     * Generic request helper — cached, deduped, fast
      */
     async request(action, data = {}, method = "POST") {
         const url = (CONFIG.APPS_SCRIPT_URL || "").trim();
         const urlMissing = !url || url.includes("YOUR_") || !url.startsWith("http");
 
-        const isRead = ["getProducts", "getCategories", "getProductById"].includes(action);
+        const isRead = [
+            "getProducts", "getCategories", "getProductById",
+            "getOrders", "getUserOrders", "getOrderStatus", "getCustomers",
+            "adminGetDashboard", "adminGetProducts", "adminGetOrders", "getUser",
+            "getPaymentSettings", "getStoreSettings"
+        ].includes(action);
         const cacheKey = isRead ? action + ":" + JSON.stringify(data || {}) : null;
-        if (cacheKey && this._cache[cacheKey] && Date.now() - this._cache[cacheKey].t < this._cacheTTL) {
-            return this._cache[cacheKey].v;
+
+        if (cacheKey) {
+            if (this._cache[cacheKey] && Date.now() - this._cache[cacheKey].t < this._cacheTTL) {
+                return this._cache[cacheKey].v;
+            }
+            const ss = this._readSession(cacheKey);
+            if (ss) {
+                this._cache[cacheKey] = { t: Date.now(), v: ss };
+                return ss;
+            }
+            if (this._inflight[cacheKey]) return this._inflight[cacheKey];
         }
 
-        if (urlMissing) {
-            const result = await this._demoHandler(action, data);
-            if (cacheKey && result.success) this._cache[cacheKey] = { t: Date.now(), v: result };
-            return result;
-        }
+        const run = async () => {
+            if (urlMissing) {
+                const result = await this._demoHandler(action, data);
+                if (cacheKey && result.success) {
+                    this._cache[cacheKey] = { t: Date.now(), v: result };
+                    this._writeSession(cacheKey, result);
+                }
+                return result;
+            }
 
-        try {
-            const res = await fetch(url, {
-                method: "POST",
-                redirect: "follow",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({ action, ...data })
-            });
-
-            const text = await res.text();
-            let json;
             try {
-                json = JSON.parse(text);
-            } catch (parseErr) {
-                console.error("Apps Script non-JSON response:", text.slice(0, 200));
-                throw new Error("Apps Script returned invalid JSON. Redeploy Web App (Anyone access).");
+                const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+                // Fast timeout — never hang UI (Apps Script cold start can be slow)
+                const timer = controller ? setTimeout(() => controller.abort(), 12000) : null;
+                const res = await fetch(url, {
+                    method: "POST",
+                    redirect: "follow",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action, ...data }),
+                    signal: controller ? controller.signal : undefined
+                });
+                if (timer) clearTimeout(timer);
+
+                const text = await res.text();
+                let json;
+                try {
+                    json = JSON.parse(text);
+                } catch (parseErr) {
+                    console.error("Apps Script non-JSON response:", text.slice(0, 200));
+                    throw new Error("Apps Script returned invalid JSON. Redeploy Web App (Anyone access).");
+                }
+                if (cacheKey && json.success) {
+                    this._cache[cacheKey] = { t: Date.now(), v: json };
+                    this._writeSession(cacheKey, json);
+                }
+                if (["addProduct","updateProduct","deleteProduct","updateStock","addCategory","updateCategory","deleteCategory","uploadImage","createOrder","deleteOrder","updateOrderStatus"].includes(action)) {
+                    this.clearCache();
+                }
+                return json;
+            } catch (err) {
+                console.error("API Error:", err);
+                // Always fall back to local/demo for READ ops so UI never stuck loading
+                if (CONFIG.DEMO_MODE || isRead) {
+                    console.warn("Falling back to local/demo data for", action);
+                    try {
+                        const result = await this._demoHandler(action, data);
+                        if (cacheKey && result && result.success) {
+                            this._cache[cacheKey] = { t: Date.now(), v: result };
+                        }
+                        return result;
+                    } catch (e2) {
+                        console.error("Demo fallback failed:", e2);
+                    }
+                }
+                const msg = err.name === "AbortError"
+                    ? "Request timed out. Try again."
+                    : ("Network error: " + (err.message || "Check Apps Script URL & deployment"));
+                return { success: false, message: msg, data: null };
             }
-            if (cacheKey && json.success) this._cache[cacheKey] = { t: Date.now(), v: json };
-            if (["addProduct","updateProduct","deleteProduct","updateStock","addCategory","updateCategory","deleteCategory"].includes(action)) {
-                this.clearCache();
-            }
-            return json;
-        } catch (err) {
-            console.error("API Error:", err);
-            if (CONFIG.DEMO_MODE) {
-                console.warn("Falling back to local/demo data");
-                return this._demoHandler(action, data);
-            }
-            return {
-                success: false,
-                message: "Network error: " + (err.message || "Check Apps Script URL & deployment"),
-                data: null
-            };
+        };
+
+        if (cacheKey) {
+            this._inflight[cacheKey] = run().finally(() => { delete this._inflight[cacheKey]; });
+            return this._inflight[cacheKey];
         }
+        return run();
     },
 
     // ========== PRODUCTS ==========
     async getProducts(filters = {}) {
-        return this.request("getProducts", filters);
+        // Always fetch full list once (cached); filter client-side for speed
+        const res = await this.request("getProducts", {});
+        if (!res.success || !res.data) return res;
+        let list = res.data;
+        if (filters.featured) list = list.filter(p => p.featured);
+        if (filters.best_seller) list = list.filter(p => p.best_seller);
+        if (filters.new_arrival) list = list.filter(p => p.new_arrival);
+        if (filters.category) list = list.filter(p => p.category === filters.category);
+        if (!filters.include_inactive) {
+            list = list.filter(p => {
+                const s = String(p.status == null ? "active" : p.status).toLowerCase();
+                return s === "active" || s === "true" || s === "1" || s === "";
+            });
+        }
+        return { success: true, message: "OK", data: list };
     },
 
     async getProductById(productId) {
+        // Prefer cache from full list
+        const all = await this.getProducts({ include_inactive: true });
+        if (all.success && all.data) {
+            const p = all.data.find(x => String(x.product_id) === String(productId));
+            if (p) return { success: true, message: "OK", data: p };
+        }
         return this.request("getProductById", { product_id: productId });
     },
 
     async getFeaturedProducts() {
-        return this.request("getProducts", { featured: true });
+        return this.getProducts({ featured: true });
     },
 
     async getBestSellers() {
-        return this.request("getProducts", { best_seller: true });
+        return this.getProducts({ best_seller: true });
     },
 
     async getNewArrivals() {
-        return this.request("getProducts", { new_arrival: true });
+        return this.getProducts({ new_arrival: true });
     },
 
     // ========== CATEGORIES ==========
@@ -115,6 +201,10 @@ const API = {
     // ========== ORDERS ==========
     async createOrder(orderData) {
         return this.request("createOrder", orderData);
+    },
+
+    async updateOrderProof(orderId, payment_proof_url) {
+        return this.request("updateOrderProof", { order_id: orderId, payment_proof_url });
     },
 
     async getOrderStatus(orderId, emailOrPhone) {
@@ -163,7 +253,15 @@ const API = {
     },
 
     async adminGetOrders() {
+        // Don't serve stale empty cache for admin
+        const key = 'getOrders:{}';
+        if (this._cache[key]) delete this._cache[key];
         return this.request("getOrders");
+    },
+
+    async adminDeleteOrder(orderId) {
+        this.clearCache();
+        return this.request("deleteOrder", { order_id: orderId });
     },
 
     async adminUpdateOrderStatus(orderId, status) {
@@ -271,10 +369,7 @@ const API = {
 
     // ========== DEMO HANDLER ==========
     _demoHandler(action, data) {
-        // Minimal delay for snappy UI (was 300-700ms)
-        return new Promise((resolve) => {
-            setTimeout(() => resolve(this._demoLogic(action, data)), 40);
-        });
+        return Promise.resolve(this._demoLogic(action, data));
     },
 
     _demoLogic(action, data) {
@@ -298,7 +393,7 @@ const API = {
                 return { success: true, message: "OK", data: products };
             }
             case "getProductById": {
-                const p = this._localProducts().find(x => x.product_id === data.product_id);
+                const p = this._localProducts().find(x => String(x.product_id) === String(data.product_id || data.id));
                 return p
                     ? { success: true, message: "OK", data: p }
                     : { success: false, message: "Product not found", data: null };
@@ -318,20 +413,25 @@ const API = {
                 return { success: false, message: "Invalid OTP. Try 123456 in demo mode.", data: null };
 
             case "createUser": {
+                const users = JSON.parse(localStorage.getItem("ptv_users") || "[]");
+                const existing = users.find(u => u.email === data.email);
+                if (existing) {
+                    if (data.name) existing.name = data.name;
+                    if (data.phone) existing.phone = data.phone;
+                    localStorage.setItem("ptv_users", JSON.stringify(users));
+                    return { success: true, message: "Welcome back", data: existing };
+                }
                 const user = {
                     user_id: "USR-" + Date.now(),
-                    name: data.name,
+                    name: data.name || (data.email || "").split("@")[0],
                     email: data.email,
                     phone: data.phone || "",
                     address: data.address || "",
                     email_verified: true,
                     created_at: new Date().toISOString()
                 };
-                const users = JSON.parse(localStorage.getItem("ptv_users") || "[]");
-                if (!users.some(u => u.email === user.email)) {
-                    users.push(user);
-                    localStorage.setItem("ptv_users", JSON.stringify(users));
-                }
+                users.push(user);
+                localStorage.setItem("ptv_users", JSON.stringify(users));
                 return { success: true, message: "Account created", data: user };
             }
 
@@ -350,13 +450,22 @@ const API = {
                     order_id: orderId,
                     ...data,
                     order_status: "Confirmed",
-                    payment_status: data.payment_method === "cod" ? "Pending" : "Paid",
+                    payment_status: data.payment_status || "Pending",
+                    payment_proof_url: data.payment_proof_url || "",
                     created_at: new Date().toISOString()
                 };
-                // Store in localStorage for demo tracking
+                // Keep local proof on order object for admin (don't strip)
+                if (data._local_proof) order._local_proof = data._local_proof;
                 const orders = JSON.parse(localStorage.getItem("ptv_demo_orders") || "[]");
                 orders.push(order);
                 localStorage.setItem("ptv_demo_orders", JSON.stringify(orders));
+                if (data._local_proof) {
+                    try {
+                        const proofs = JSON.parse(localStorage.getItem("ptv_payment_proofs") || "{}");
+                        proofs[orderId] = data._local_proof;
+                        localStorage.setItem("ptv_payment_proofs", JSON.stringify(proofs));
+                    } catch (e) {}
+                }
                 return { success: true, message: "Order placed successfully", data: order };
             }
 
@@ -415,7 +524,7 @@ const API = {
 
             case "addProduct": {
                 const list = this._localProducts();
-                if (list.some(p => p.product_id === data.product_id)) {
+                if (list.some(p => String(p.product_id) === String(data.product_id))) {
                     return { success: false, message: "Product ID already exists", data: null };
                 }
                 const product = {
@@ -435,7 +544,7 @@ const API = {
 
             case "updateProduct": {
                 const list = this._localProducts();
-                const idx = list.findIndex(p => p.product_id === data.product_id);
+                const idx = list.findIndex(p => String(p.product_id) === String(data.product_id));
                 if (idx < 0) return { success: false, message: "Product not found", data: null };
                 list[idx] = { ...list[idx], ...data, updated_at: new Date().toISOString() };
                 this._saveLocalProducts(list);
@@ -445,7 +554,7 @@ const API = {
             case "deleteProduct": {
                 let list = this._localProducts();
                 const before = list.length;
-                list = list.filter(p => p.product_id !== data.product_id);
+                list = list.filter(p => String(p.product_id) !== String(data.product_id));
                 if (list.length === before) return { success: false, message: "Product not found", data: null };
                 this._saveLocalProducts(list);
                 return { success: true, message: "Product deleted", data: null };
@@ -453,7 +562,7 @@ const API = {
 
             case "updateStock": {
                 const list = this._localProducts();
-                const idx = list.findIndex(p => p.product_id === data.product_id);
+                const idx = list.findIndex(p => String(p.product_id) === String(data.product_id));
                 if (idx < 0) return { success: false, message: "Product not found", data: null };
                 list[idx].stock = Math.max(0, Number(data.stock) || 0);
                 list[idx].updated_at = new Date().toISOString();
@@ -471,7 +580,16 @@ const API = {
             }
 
             case "getOrders":
+            case "adminGetOrders":
                 return { success: true, message: "OK", data: JSON.parse(localStorage.getItem("ptv_demo_orders") || "[]") };
+
+            case "deleteOrder": {
+                let orders = JSON.parse(localStorage.getItem("ptv_demo_orders") || "[]");
+                const before = orders.length;
+                orders = orders.filter(o => o.order_id !== data.order_id);
+                localStorage.setItem("ptv_demo_orders", JSON.stringify(orders));
+                return { success: orders.length < before, message: orders.length < before ? "Order deleted" : "Order not found", data: null };
+            }
 
             case "updateOrderStatus": {
                 const orders = JSON.parse(localStorage.getItem("ptv_demo_orders") || "[]");

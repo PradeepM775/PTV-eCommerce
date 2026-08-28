@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cart – Pradeep Tech Verse</title>
+    <title>Cart – PRADEX</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -56,7 +56,7 @@
                 <div>
                     ${items.map(i => `
                     <div class="cart-item">
-                        <img src="${i.image_url}" alt="${i.name}" width="90" height="90">
+                        <img src="${Utils.imageUrl(i.image_url, 200) || Utils.placeholderImage(i.name)}" alt="${i.name}" width="90" height="90" onerror="this.onerror=null;this.src=\'${Utils.placeholderImage(i.name)}\'">
                         <div class="cart-item-info">
                             <h3><a href="product.html?id=${encodeURIComponent(i.product_id)}">${i.name}</a></h3>
                             <div class="price-current">${Utils.formatPrice(i.selling_price)}</div>

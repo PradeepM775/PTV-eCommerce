@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Products – Pradeep Tech Verse</title>
+    <title>Products – PRADEX</title>
     <meta name="description" content="Browse ESP32, Arduino, sensors, modules and IoT project kits.">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
@@ -65,33 +65,55 @@
         let allProducts = [];
 
         async function init() {
-            // Categories for filter
-            const catRes = await API.getCategories();
-            if (catRes.success) {
-                const sel = document.getElementById("filterCategory");
-                catRes.data.forEach(c => {
-                    sel.innerHTML += `<option value="${c.name}">${c.name}</option>`;
-                });
-            }
-
-            // Pre-select from URL
             const urlCat = Utils.getParam("category");
             const urlSearch = Utils.getParam("search");
             if (urlCat) document.getElementById("filterCategory").value = urlCat;
             if (urlSearch) document.getElementById("searchInput").value = urlSearch;
 
-            const res = await API.getProducts();
-            if (res.success) {
-                allProducts = res.data;
-                render();
-            } else {
-                document.getElementById("productGrid").innerHTML = `
-                    <div class="empty-state">
-                        <div class="icon">⚠️</div>
-                        <h2>Unable to load products</h2>
-                        <p>${res.message || "Please try again."}</p>
-                        <button class="btn btn-primary" onclick="location.reload()">Retry</button>
-                    </div>`;
+            try {
+                const [catRes, res] = await Promise.all([
+                    API.getCategories().catch(() => ({ success: false, data: [] })),
+                    API.getProducts().catch(() => ({ success: false, data: [] }))
+                ]);
+                if (catRes.success && catRes.data) {
+                    const sel = document.getElementById("filterCategory");
+                    catRes.data.forEach(c => {
+                        sel.innerHTML += `<option value="${c.name}">${c.name}</option>`;
+                    });
+                    if (urlCat) document.getElementById("filterCategory").value = urlCat;
+                }
+                if (res.success) {
+                    allProducts = res.data || [];
+                    render();
+                } else {
+                    // Last resort: demo products so page never stays on spinner
+                    allProducts = (typeof DEMO_PRODUCTS !== "undefined" ? DEMO_PRODUCTS : []).filter(p => p.status !== "inactive");
+                    if (allProducts.length) {
+                        render();
+                        Utils.toast && Utils.toast("Showing offline catalog", "info");
+                    } else {
+                        document.getElementById("productGrid").innerHTML = `
+                            <div class="empty-state" style="grid-column:1/-1">
+                                <div class="icon">⚠️</div>
+                                <h2>Unable to load products</h2>
+                                <p>${(res && res.message) || "Check config.js APPS_SCRIPT_URL"}</p>
+                                <button class="btn btn-primary" onclick="location.reload()">Retry</button>
+                            </div>`;
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+                allProducts = (typeof DEMO_PRODUCTS !== "undefined" ? DEMO_PRODUCTS : []);
+                if (allProducts.length) render();
+                else {
+                    document.getElementById("productGrid").innerHTML = `
+                        <div class="empty-state" style="grid-column:1/-1">
+                            <div class="icon">⚠️</div>
+                            <h2>Load error</h2>
+                            <p>${err.message || "Script error"}</p>
+                            <button class="btn btn-primary" onclick="location.reload()">Retry</button>
+                        </div>`;
+                }
             }
         }
 

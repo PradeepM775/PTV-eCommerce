@@ -1,11 +1,11 @@
 /**
- * Pradeep Tech Verse - Frontend Configuration
+ * PRADEX - Frontend Configuration
  * Non-secret values only. Never put passwords, API secrets, or payment keys here.
  */
 const CONFIG = {
-    APP_NAME: "Pradeep Tech Verse",
-    TAGLINE: "Build. Learn. Innovate.",
-    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycby-tr4V3SoNR74-83__17PxYZFHIGx8q_dECTJ6nt5ppW4r1qjfYykfCER_sfhC77npwA/exec", // Replace after deploying Apps Script
+    APP_NAME: "PRADEX",
+    TAGLINE: "Build. Experiment. Innovate.",
+    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyubHm4GV1MYfpuO58jR7WzXbF51yIuQFnhm5bH3ciDLbU_BANl8Xo5kZ3z8GhPc1T_PA/exec", // Replace after deploying Apps Script
     CURRENCY: "INR",
     CURRENCY_SYMBOL: "₹",
     DEMO_MODE: false, // Set to false for production
@@ -281,7 +281,7 @@ const DEMO_PRODUCTS = [
         sku: "KIT-IOT-STARTER",
         name: "ESP32 IoT Starter Kit",
         category: "IoT Project Kits",
-        brand: "Pradeep Tech Verse",
+        brand: "PRADEX",
         short_description: "Complete beginner-friendly IoT kit with ESP32, sensors and project guides.",
         description: "Everything you need to start building IoT projects. Includes ESP32 board, sensors, breadboard, wires, and detailed Tamil + English project guides. Learn Wi-Fi, sensors, and cloud connectivity step by step.",
         original_price: 1499,
@@ -306,7 +306,7 @@ const DEMO_PRODUCTS = [
         sku: "KIT-SMART-HOME",
         name: "Smart Home Automation Kit",
         category: "IoT Project Kits",
-        brand: "Pradeep Tech Verse",
+        brand: "PRADEX",
         short_description: "Build your own smart home with relays, sensors and ESP32 control.",
         description: "Create automated lighting, fan control, and motion-based security with this complete smart home kit. Includes ESP32, multi-channel relay, sensors and step-by-step guides.",
         original_price: 1899,

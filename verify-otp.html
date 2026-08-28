@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verify OTP – Pradeep Tech Verse</title>
+    <title>Verify OTP – PRADEX</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -101,7 +101,7 @@
                 sessionStorage.removeItem("ptv_signup_name");
                 sessionStorage.removeItem("ptv_signup_phone");
                 Utils.toast("Login successful!", "success");
-                setTimeout(() => window.location.href = "account.html", 800);
+                window.location.href = "account.html";
             } else {
                 Utils.toast(res.message, "error");
                 btn.disabled = false;

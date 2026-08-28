@@ -68,5 +68,76 @@ const Utils = {
             clearTimeout(t);
             t = setTimeout(() => fn(...args), delay);
         };
+    },
+
+    /**
+     * Convert any Google Drive link / file id into an <img>-friendly URL.
+     * uc?export=view often fails in browsers — prefer thumbnail + lh3.
+     */
+    imageUrl(url, size = 800) {
+        if (!url || typeof url !== "string") return "";
+        const u = url.trim();
+        if (!u) return "";
+        // Already data URL or normal https image
+        if (u.startsWith("data:")) return u;
+        if (u.includes("googleusercontent.com") || u.includes("thumbnail?id=")) return u;
+        // Extract Drive file ID from common URL shapes
+        let id = null;
+        let m = u.match(/\/d\/([a-zA-Z0-9_-]{20,})/);
+        if (m) id = m[1];
+        if (!id) {
+            m = u.match(/[?&]id=([a-zA-Z0-9_-]{20,})/);
+            if (m) id = m[1];
+        }
+        if (!id && /^[a-zA-Z0-9_-]{25,}$/.test(u)) id = u;
+        if (id) {
+            // thumbnail works reliably for public "Anyone with link" files
+            return "https://drive.google.com/thumbnail?id=" + id + "&sz=w" + size;
+        }
+        // Non-Drive URL — use as-is
+        if (u.startsWith("http")) return u;
+        return u;
+    },
+
+    /** Placeholder when image fails to load */
+    placeholderImage(text) {
+        const t = encodeURIComponent((text || "Product").slice(0, 18));
+        return "https://placehold.co/400x400/1a1a2e/00d4ff?text=" + t;
     }
+};
+
+
+/**
+ * Compress image file for upload (max edge 1200px, JPEG ~0.75 quality).
+ * Returns Promise<dataURL string>
+ */
+Utils.compressImage = function(file, maxEdge = 1200, quality = 0.75) {
+    return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith("image/")) {
+            reject(new Error("Not an image"));
+            return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Read failed"));
+        reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("Image load failed"));
+            img.onload = () => {
+                let w = img.width, h = img.height;
+                if (w > maxEdge || h > maxEdge) {
+                    if (w > h) { h = Math.round(h * maxEdge / w); w = maxEdge; }
+                    else { w = Math.round(w * maxEdge / h); h = maxEdge; }
+                }
+                const canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, w, h);
+                const mime = "image/jpeg";
+                resolve(canvas.toDataURL(mime, quality));
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
 };

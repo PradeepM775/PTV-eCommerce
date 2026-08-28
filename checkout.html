@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout – Pradeep Tech Verse</title>
+    <title>Checkout – PRADEX</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
     <style>
@@ -73,7 +73,13 @@
                         <p style="font-size:0.85rem;color:var(--text-muted);margin:0.35rem 0">${store.upi_name || store.store_name || ""}</p>
                         <p style="font-size:0.8rem;color:var(--text-dim)">Scan QR or pay to UPI ID · Amount: <strong>${Utils.formatPrice(total)}</strong></p>
                         <button type="button" class="btn btn-outline btn-sm" onclick="event.preventDefault();copyUpi()">Copy UPI ID</button>
-                        <p style="font-size:0.75rem;color:var(--text-dim);margin-top:0.5rem">Pay பண்ணிட்டு Place Order அழுத்துங்க. Admin payment confirm பண்ணுவார்.</p>
+                        <div style="margin-top:1rem;text-align:left">
+                            <p style="font-size:0.85rem;font-weight:600;margin-bottom:0.4rem">1. Pay the amount above via UPI</p>
+                            <p style="font-size:0.85rem;font-weight:600;margin-bottom:0.4rem">2. Upload payment screenshot *</p>
+                            <input type="file" id="paymentProof" accept="image/*" class="form-control" style="font-size:0.85rem">
+                            <img id="proofPreview" alt="" style="display:none;max-width:160px;margin-top:0.5rem;border-radius:8px;border:1px solid var(--border)">
+                            <p style="font-size:0.75rem;color:var(--text-dim);margin-top:0.4rem">Screenshot upload பண்ணாம UPI order place ஆகாது.</p>
+                        </div>
                     </div>
                 </div>`;
             }
@@ -160,6 +166,22 @@
             document.querySelectorAll('input[name="payment"]').forEach(r => {
                 r.addEventListener("change", () => selectPay(r.value));
             });
+            const proofInput = document.getElementById("paymentProof");
+            if (proofInput) {
+                proofInput.addEventListener("change", async (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    try {
+                        const dataUrl = await Utils.compressImage(file, 1000, 0.7);
+                        window._paymentProofData = dataUrl;
+                        const prev = document.getElementById("proofPreview");
+                        if (prev) { prev.src = dataUrl; prev.style.display = "block"; }
+                        Utils.toast("Screenshot ready", "success");
+                    } catch (err) {
+                        Utils.toast("Could not read image", "error");
+                    }
+                });
+            }
         }
 
         function selectPay(val) {
@@ -198,6 +220,39 @@
                 fd.get("state"), fd.get("pincode"), fd.get("landmark")
             ].filter(Boolean).join(", ");
 
+            let paymentProofUrl = "";
+            if (paymentMethod === "upi") {
+                if (!window._paymentProofData) {
+                    Utils.toast("UPI payment screenshot upload பண்ணுங்க", "error");
+                    return;
+                }
+            }
+
+            const btn = form.querySelector("button[type=submit]");
+            btn.disabled = true;
+            btn.textContent = "Placing Order...";
+
+            if (paymentMethod === "upi" && window._paymentProofData) {
+                btn.textContent = "Uploading proof...";
+                try {
+                    const up = await API.uploadImage({
+                        filename: "payment_proof_" + Date.now() + ".jpg",
+                        mimeType: "image/jpeg",
+                        base64Data: window._paymentProofData
+                    });
+                    if (up.success && up.data && up.data.url) {
+                        paymentProofUrl = up.data.url;
+                    } else {
+                        // Drive fail → still place order; keep data URL for admin local view
+                        paymentProofUrl = "";
+                        Utils.toast(up.message || "Drive upload issue — proof saved for admin locally", "info");
+                    }
+                } catch (err) {
+                    paymentProofUrl = "";
+                    Utils.toast("Proof Drive upload failed — order will still place", "info");
+                }
+            }
+
             const orderData = {
                 customer_id: user?.user_id || "GUEST",
                 name: fd.get("name"),
@@ -213,16 +268,30 @@
                 payment_method: paymentMethod,
                 payment_id: "",
                 payment_status: "Pending",
+                payment_proof_url: paymentProofUrl,
                 address
             };
 
-            const btn = form.querySelector("button[type=submit]");
-            btn.disabled = true;
-            btn.textContent = "Placing Order...";
+            // Always keep UPI screenshot in browser for admin order-detail (backup if Drive URL empty)
+            if (paymentMethod === "upi" && window._paymentProofData) {
+                orderData._local_proof = window._paymentProofData;
+            }
 
+            btn.textContent = "Placing Order...";
             const res = await API.createOrder(orderData);
             if (res.success) {
                 Cart.clear();
+                // Save payment proof for admin view (by order id)
+                if (orderData._local_proof && res.data && res.data.order_id) {
+                    try {
+                        const proofs = JSON.parse(localStorage.getItem("ptv_payment_proofs") || "{}");
+                        proofs[res.data.order_id] = orderData._local_proof;
+                        // also by payment_proof_url key if present
+                        if (orderData.payment_proof_url) proofs[orderData.payment_proof_url] = orderData._local_proof;
+                        localStorage.setItem("ptv_payment_proofs", JSON.stringify(proofs));
+                    } catch (e) {}
+                }
+
                 const q = new URLSearchParams({
                     order_id: res.data.order_id,
                     method: paymentMethod

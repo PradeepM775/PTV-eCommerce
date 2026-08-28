@@ -11,8 +11,7 @@ function renderHeader(activePage = "") {
                 <span></span><span></span><span></span>
             </button>
             <a href="index.html" class="logo">
-                <span class="logo-icon">PT</span>
-                <span class="logo-text">Pradeep Tech Verse</span>
+                <img class="brand-logo-nav" src="assets/images/pradex-logo.png" alt="PRADEX">
             </a>
             <nav class="nav-desktop">
                 <a href="index.html" class="${page === 'home' ? 'active' : ''}">Home</a>
@@ -24,10 +23,10 @@ function renderHeader(activePage = "") {
                 <a href="contact.html" class="${page === 'contact' ? 'active' : ''}">Contact</a>
             </nav>
             <div class="header-actions">
-                <button type="button" class="icon-btn" aria-label="Search" onclick="toggleSearch()">🔍</button>
-                <a href="${user ? 'account.html' : 'login.html'}" class="icon-btn header-account-btn" aria-label="Account" title="${user ? (user.name || 'Account') : 'Login'}">👤</a>
+                <button type="button" class="icon-btn" aria-label="Search" onclick="toggleSearch()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+                <a href="${user ? 'account.html' : 'login.html'}" class="icon-btn header-account-btn" aria-label="Account" title="${user ? (user.name || 'Account') : 'Login'}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></a>
                 <a href="cart.html" class="icon-btn" aria-label="Cart">
-                    🛒
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H6M10 20h.01M18 20h.01"/></svg>
                     <span class="cart-count">0</span>
                 </a>
             </div>
@@ -38,8 +37,7 @@ function renderHeader(activePage = "") {
     <nav class="mobile-drawer" id="mobileNav" aria-hidden="true">
         <div class="drawer-head">
             <a href="index.html" class="logo" onclick="closeMobileNav()">
-                <span class="logo-icon">PT</span>
-                <span>Pradeep Tech Verse</span>
+                <img class="brand-logo-nav brand-logo-drawer" src="assets/images/pradex-logo.png" alt="PRADEX">
             </a>
             <button type="button" class="drawer-close" aria-label="Close" onclick="closeMobileNav()">✕</button>
         </div>
@@ -49,16 +47,16 @@ function renderHeader(activePage = "") {
                 : `<p class="drawer-user-name">Welcome</p><p class="drawer-user-email">Login to track orders</p>`}
         </div>
         <div class="drawer-links">
-            <a href="index.html" onclick="closeMobileNav()">🏠 Home</a>
-            <a href="products.html" onclick="closeMobileNav()">📦 Products</a>
-            <a href="categories.html" onclick="closeMobileNav()">📂 Categories</a>
-            <a href="products.html?category=IoT%20Project%20Kits" onclick="closeMobileNav()">🧩 IoT Project Kits</a>
-            <a href="track-order.html" onclick="closeMobileNav()">📍 Track Order</a>
-            <a href="about.html" onclick="closeMobileNav()">ℹ️ About</a>
-            <a href="contact.html" onclick="closeMobileNav()">📞 Contact</a>
-            <a href="${user ? 'account.html' : 'login.html'}" onclick="closeMobileNav()">${user ? "👤 My Account" : "🔐 Login / Signup"}</a>
-            <a href="cart.html" onclick="closeMobileNav()">🛒 Cart</a>
-            <a href="https://wa.me/${(CONFIG.WHATSAPP || '').replace(/\\D/g, '')}" target="_blank" rel="noopener" onclick="closeMobileNav()">💬 WhatsApp Support</a>
+            <a href="index.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1H15v-6H9v6H4.1A1.1 1.1 0 0 1 3 19.9z"/></svg></span><span>Home</span></a>
+            <a href="products.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="m4 7.5 8-4.5 8 4.5-8 4.5zM4 7.5V17l8 4.5V12M20 7.5V17l-8 4.5"/></svg></span><span>Products</span></a>
+            <a href="categories.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3z"/></svg></span><span>Categories</span></a>
+            <a href="products.html?category=IoT%20Project%20Kits" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M8 3h8v4h4v8h-4v6H8v-6H4V7h4z"/></svg></span><span>IoT Project Kits</span></a>
+            <a href="track-order.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M20 10c0 5.2-8 11-8 11S4 15.2 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>Track Order</span></a>
+            <a href="about.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg></span><span>About</span></a>
+            <a href="contact.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M6.5 3.5 9 8 6.8 9.8c1.4 3 3.8 5.4 6.8 6.8l1.9-2.2 4.4 2.6c-.6 2.4-2.8 4-5.3 3.5A14.5 14.5 0 0 1 3.1 9c-.5-2.5 1.1-4.8 3.4-5.5Z"/></svg></span><span>Contact</span></a>
+            <a href="${user ? 'account.html' : 'login.html'}" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span>${user ? "My Account" : "Login / Signup"}</span></a>
+            <a href="cart.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H6M10 20h.01M18 20h.01"/></svg></span><span>Cart</span></a>
+            <a href="https://wa.me/${(CONFIG.WHATSAPP || '').replace(/\\D/g, '')}" target="_blank" rel="noopener" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20l1.2-4.6a8.5 8.5 0 1 1 16.3-3.9Z"/><path d="M8.5 8.5c.8 3 2 4.2 5 5"/></svg></span><span>WhatsApp Support</span></a>
         </div>
     </nav>
 
@@ -74,11 +72,11 @@ function renderHeader(activePage = "") {
     </div>
 
     <nav class="bottom-nav" id="bottomNav" aria-label="Mobile navigation">
-        <a href="index.html" class="${page === 'home' ? 'active' : ''}"><span class="bn-icon">🏠</span><span>Home</span></a>
-        <a href="products.html" class="${page === 'products' || page === 'categories' ? 'active' : ''}"><span class="bn-icon">📦</span><span>Shop</span></a>
-        <a href="cart.html" class="${page === 'cart' ? 'active' : ''}"><span class="bn-icon">🛒</span><span>Cart</span><span class="bn-cart-count cart-count">0</span></a>
-        <a href="track-order.html" class="${page === 'track' ? 'active' : ''}"><span class="bn-icon">📍</span><span>Track</span></a>
-        <a href="${user ? 'account.html' : 'login.html'}" class="${page === 'account' ? 'active' : ''}"><span class="bn-icon">👤</span><span>${user ? "Account" : "Login"}</span></a>
+        <a href="index.html" class="${page === 'home' ? 'active' : ''}"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1H15v-6H9v6H4.1A1.1 1.1 0 0 1 3 19.9z"/></svg></span><span>Home</span></a>
+        <a href="products.html" class="${page === 'products' || page === 'categories' ? 'active' : ''}"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7.5 8-4.5 8 4.5-8 4.5zM4 7.5V17l8 4.5V12M20 7.5V17l-8 4.5"/></svg></span><span>Shop</span></a>
+        <a href="cart.html" class="bn-cart ${page === 'cart' ? 'active' : ''}"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H6M10 20h.01M18 20h.01"/></svg></span><span>Cart</span><span class="bn-cart-count cart-count">0</span></a>
+        <a href="track-order.html" class="${page === 'track' ? 'active' : ''}"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5.2-8 11-8 11S4 15.2 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>Track</span></a>
+        <a href="${user ? 'account.html' : 'login.html'}" class="${page === 'account' ? 'active' : ''}"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span>${user ? "Account" : "Login"}</span></a>
     </nav>`;
 }
 
@@ -94,7 +92,7 @@ function renderFooter(full = false) {
         return `
         <footer class="site-footer site-footer-mini">
             <div class="container footer-mini-inner">
-                <p class="footer-mini-copy">&copy; ${year} Pradeep Tech Verse</p>
+                <p class="footer-mini-copy">&copy; ${year} PRADEX</p>
                 <div class="footer-mini-links">
                     <a href="about.html">About</a>
                     <a href="contact.html">Contact</a>
@@ -113,10 +111,9 @@ function renderFooter(full = false) {
             <div class="footer-grid">
                 <div class="footer-brand">
                     <a href="index.html" class="logo">
-                        <span class="logo-icon">PT</span>
-                        <span>Pradeep Tech Verse</span>
+                        <img class="brand-logo-full" src="assets/images/pradex-logo.png" alt="PRADEX — Build. Experiment. Innovate.">
                     </a>
-                    <p>Your trusted source for IoT boards, sensors, electronics components and complete project kits. Build. Learn. Innovate.</p>
+                    <p>Your trusted source for IoT boards, sensors, electronics components and complete project kits. Build. Experiment. Innovate.</p>
                     <div class="footer-social">
                         <a href="${CONFIG.SOCIAL.instagram}" aria-label="Instagram" target="_blank" rel="noopener">IG</a>
                         <a href="${CONFIG.SOCIAL.youtube}" aria-label="YouTube" target="_blank" rel="noopener">YT</a>
@@ -149,7 +146,7 @@ function renderFooter(full = false) {
                 </div>
             </div>
             <div class="footer-bottom">
-                &copy; ${year} Pradeep Tech Verse. All rights reserved.
+                &copy; ${year} PRADEX. All rights reserved.
             </div>
         </div>
     </footer>`;
@@ -206,11 +203,14 @@ document.addEventListener("keydown", (e) => {
 function productCardHTML(p) {
     const disc = Utils.discountPercent(p.original_price, p.selling_price);
     const stock = Utils.stockLabel(p.stock, p.minimum_stock);
+    const img = Utils.imageUrl(p.image_url, 600) || Utils.placeholderImage(p.name);
+    const ph = Utils.placeholderImage(p.name);
     return `
     <div class="product-card">
         <a href="product.html?id=${encodeURIComponent(p.product_id)}">
             <div class="product-img-wrap">
-                <img src="${p.image_url}" alt="${p.name}" loading="lazy" width="240" height="240">
+                <img src="${img}" alt="${p.name}" loading="lazy" width="240" height="240"
+                     onerror="this.onerror=null;this.src='${ph}'">
                 <div class="product-badges">
                     ${disc > 0 ? `<span class="badge badge-sale">${disc}% OFF</span>` : ""}
                     ${p.new_arrival ? `<span class="badge badge-new">New</span>` : ""}
