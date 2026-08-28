@@ -1,6 +1,17 @@
 /**
  * Shared Header, Footer, Mobile Nav, Bottom Nav, Search
  */
+(function warmConnections() {
+    ["https://script.google.com", "https://script.googleusercontent.com"].forEach(url => {
+        if (document.head.querySelector(`link[rel="preconnect"][href="${url}"]`)) return;
+        const link = document.createElement("link");
+        link.rel = "preconnect";
+        link.href = url;
+        link.crossOrigin = "anonymous";
+        document.head.appendChild(link);
+    });
+})();
+
 function renderHeader(activePage = "") {
     const user = Auth.getUser();
     const page = activePage || "";
@@ -11,7 +22,7 @@ function renderHeader(activePage = "") {
                 <span></span><span></span><span></span>
             </button>
             <a href="index.html" class="logo">
-                <img class="brand-logo-nav" src="assets/images/pradex-logo.png" alt="PRADEX">
+                <img class="brand-logo-nav" src="assets/images/pradex-logo-optimized.webp" alt="PRADEX" width="56" height="56">
             </a>
             <nav class="nav-desktop">
                 <a href="index.html" class="${page === 'home' ? 'active' : ''}">Home</a>
@@ -37,7 +48,7 @@ function renderHeader(activePage = "") {
     <nav class="mobile-drawer" id="mobileNav" aria-hidden="true">
         <div class="drawer-head">
             <a href="index.html" class="logo" onclick="closeMobileNav()">
-                <img class="brand-logo-nav brand-logo-drawer" src="assets/images/pradex-logo.png" alt="PRADEX">
+                <img class="brand-logo-nav brand-logo-drawer" src="assets/images/pradex-logo-optimized.webp" alt="PRADEX" width="58" height="58">
             </a>
             <button type="button" class="drawer-close" aria-label="Close" onclick="closeMobileNav()">✕</button>
         </div>
@@ -111,7 +122,7 @@ function renderFooter(full = false) {
             <div class="footer-grid">
                 <div class="footer-brand">
                     <a href="index.html" class="logo">
-                        <img class="brand-logo-full" src="assets/images/pradex-logo.png" alt="PRADEX — Build. Experiment. Innovate.">
+                        <img class="brand-logo-full" src="assets/images/pradex-logo-optimized.webp" alt="PRADEX — Build. Experiment. Innovate." width="230" height="230" loading="lazy">
                     </a>
                     <p>Your trusted source for IoT boards, sensors, electronics components and complete project kits. Build. Experiment. Innovate.</p>
                     <div class="footer-social">

@@ -1,37 +1,668 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PRADEX — IoT Boards, Sensors & Project Kits</title>
-<meta name="description" content="Shop ESP32, Arduino, sensors, modules and IoT project kits at PRADEX.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css">
-<style>
-body.home{--navy:#07162f;--blue:#137fec;--cyan:#27c6df;--orange:#ff7a1a;background:#f4f7fb;color:#10213d}.home .site-header{background:rgba(7,22,47,.9);border-color:#ffffff18;box-shadow:0 8px 30px #07162f20}.home .logo-icon{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}.home .logo,.home .logo-text{color:#fff;letter-spacing:.07em}.home .section{padding:5rem 0}.surface{background:#fff}.tint{background:#f1f5f9}.home .section-title{font-size:clamp(1.8rem,3vw,2.35rem);color:var(--navy);letter-spacing:-.04em}.home .section-title span{color:var(--blue)}.home .section-sub{margin-top:.35rem;color:#64748b;font-size:1rem}.home .section-header{margin-bottom:2.1rem}.home .btn-primary{background:linear-gradient(135deg,var(--blue),#0964c2);color:#fff;box-shadow:0 8px 22px #137fec40}.home .btn-outline{background:#fff;border-color:#b8c7d9;color:var(--navy)}
-.hero-home{position:relative;overflow:hidden;padding:5.7rem 0 5.2rem;background:var(--navy);color:#fff}.hero-home:before,.final-cta:before{content:"";position:absolute;inset:0;opacity:.15;background-image:linear-gradient(#27c6df44 1px,transparent 1px),linear-gradient(90deg,#27c6df44 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(90deg,transparent,#000,transparent)}.hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:4rem}.hero-badge{display:inline-flex;padding:.45rem .85rem;border-radius:99px;background:#27c6df18;border:1px solid #27c6df66;color:#9cebf7;font-size:.78rem;font-weight:700;letter-spacing:.06em}.hero-home h1{margin:1.35rem 0;font-size:clamp(3rem,6vw,5.3rem);line-height:.98;letter-spacing:-.065em;color:#fff}.hero-home h1 span{color:var(--orange)}.hero-home p{max-width:610px;color:#b8c8df;font-size:1.1rem;line-height:1.75}.hero-btns{display:flex;gap:.85rem;flex-wrap:wrap;margin-top:2rem}.hero-home .btn{min-height:52px}.hero-home .btn-outline{background:#ffffff10;border-color:#ffffff55;color:#fff}.hero-visual{position:relative;display:flex;align-items:center;justify-content:center;min-height:420px}.hero-product-composition{position:relative;z-index:1;width:118%;max-width:none;filter:drop-shadow(0 30px 40px #0006);mix-blend-mode:screen;animation:float 6s ease-in-out infinite}.hero-visual:before{content:"";position:absolute;width:78%;aspect-ratio:1;border:1px solid #27c6df55;border-radius:50%;box-shadow:0 0 90px #137fec26}@keyframes float{50%{transform:translateY(-9px)}}
-.trust{background:#fff;border-bottom:1px solid #e2e8f0;box-shadow:0 12px 28px #0f23410d}.trust-in{display:grid;grid-template-columns:repeat(5,1fr)}.trust-item{display:flex;align-items:center;justify-content:center;gap:.55rem;padding:1.2rem .6rem;border-right:1px solid #e7edf4;color:#40536d;font-size:.82rem;font-weight:700;text-align:center}.trust-item:last-child{border:0}
-.home .category-grid{grid-template-columns:repeat(4,1fr);gap:1rem}.home .category-card{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:.9rem;text-align:left;padding:1rem;background:#fff;border:1px solid #e1e8f0;border-radius:18px;box-shadow:0 8px 26px #142c4f0f;color:var(--navy)}.home .category-card:hover{transform:translateY(-5px);border-color:#9fc9f1;box-shadow:0 16px 34px #143e6e1f}.home .category-card img{width:70px;height:70px;padding:.35rem;margin:0;object-fit:contain;border-radius:13px;background:#f3f7fb}.home .category-card h3{font-size:.92rem}.arrow{color:var(--blue);font-weight:800}
-.home .product-grid{gap:1.1rem}.home .product-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 8px 28px #142c4f12;overflow:hidden}.home .product-card:hover{transform:translateY(-5px);box-shadow:0 18px 38px #143e6e20}.home .product-img-wrap{background:#f5f7fa}.home .product-name,.home .price-current{color:var(--navy)}.home .product-category,.home .stock-status{color:#6b7c93}.home .product-actions .btn-outline{background:var(--blue);border-color:var(--blue);color:#fff;flex:1.4;font-weight:700}.home .product-actions .btn-primary{background:#edf3f9;color:#29415e;box-shadow:none;flex:1}
-.kit{display:grid;grid-template-columns:1.08fr .92fr;align-items:center;min-height:390px;overflow:hidden;border-radius:28px;background:linear-gradient(125deg,var(--navy),#0e2a51);box-shadow:0 25px 60px #07162f33}.kit-copy{padding:3.5rem 4rem;color:#fff}.kit-copy h2{font-size:clamp(2rem,4vw,3rem);line-height:1.1;letter-spacing:-.05em}.kit-copy p{margin:1rem 0 1.7rem;color:#bdcbe0}.kit-art{position:relative;height:100%;min-height:390px;background:radial-gradient(circle,#27c6df30,transparent 62%)}.kit-art img{position:absolute;width:65%;height:65%;left:17%;top:18%;object-fit:contain;filter:drop-shadow(0 25px 25px #0005)}.kit-label{position:absolute;z-index:2;right:1.5rem;top:1.5rem;padding:.5rem .8rem;border-radius:99px;background:var(--orange);color:#fff;font-size:.75rem;font-weight:800}
-.project-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}.project{position:relative;min-height:180px;padding:1.5rem;border-radius:20px;background:linear-gradient(145deg,#fff,#eef4fa);border:1px solid #dce6f0;color:var(--navy);box-shadow:0 8px 25px #142c4f0f}.project:hover{transform:translateY(-4px);border-color:#9fc9f1}.project i,.why i{display:grid;place-items:center;width:48px;height:48px;margin-bottom:1.5rem;border-radius:14px;background:#e4f2ff;font-style:normal;font-size:1.4rem}.project h3{font-size:1.06rem}.project p,.why p{margin-top:.3rem;color:#687b92;font-size:.84rem}.project:after{content:"→";position:absolute;right:1.2rem;bottom:1rem;color:var(--blue);font-weight:800}.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}.why{padding:1.6rem;border-radius:18px;background:#fff;border:1px solid #e1e8f0}.why i{width:44px;height:44px;margin-bottom:1rem}.why h3{font-size:1rem;color:var(--navy)}.why p{line-height:1.65}
-.final-cta{position:relative;overflow:hidden;padding:4.8rem 1rem;text-align:center;background:var(--navy);color:#fff}.final-inner{position:relative}.final-cta h2{font-size:clamp(2rem,4vw,3.3rem);letter-spacing:-.05em}.final-cta p{margin:.7rem 0 1.6rem;color:#b8c8df}.home .site-footer{background:#050f22;border-color:#ffffff14}.skel{height:280px;border-radius:18px;background:linear-gradient(90deg,#e7edf3,#f8fafc,#e7edf3);background-size:200%;animation:shimmer 1.2s infinite}@keyframes shimmer{to{background-position:-200%}}
-@media(max-width:992px){.hero-grid{gap:2rem}.hero-visual{min-height:350px}.home .category-grid{grid-template-columns:repeat(2,1fr)}.why-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:768px){.home .section{padding:3.5rem 0}.hero-home{padding:4rem 0 3.5rem}.hero-grid{grid-template-columns:1fr}.hero-copy{text-align:center}.hero-home h1{font-size:clamp(2.7rem,13vw,4rem)}.hero-btns{justify-content:center}.hero-visual{min-height:320px;max-width:500px;margin:auto}.trust-in{display:flex;overflow-x:auto}.trust-item{flex:0 0 155px}.home .category-grid,.home .product-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:.2rem 0 1rem;scrollbar-width:none}.home .category-card{flex:0 0 265px;scroll-snap-align:start}.home .product-card{flex:0 0 min(76vw,280px);scroll-snap-align:start}.kit{grid-template-columns:1fr}.kit-copy{padding:2.5rem 1.5rem;text-align:center}.kit-art{min-height:260px}.project-grid{grid-template-columns:repeat(2,1fr)}.project{min-height:155px;padding:1.15rem}.home .product-actions{flex-direction:row}}
-@media(max-width:480px){.hero-btns .btn{width:100%}.hero-visual{min-height:275px}.project-grid{gap:.7rem}.why-grid{grid-template-columns:1fr}.section-header>.btn{width:100%}}@media(prefers-reduced-motion:reduce){.device{animation:none}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pradeep Tech Verse – IoT Boards, Sensors & Project Kits</title>
+    <meta name="description" content="Shop ESP32, Arduino, sensors, modules and IoT project kits. Tested components with guides for students and makers.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+      /* Homepage-only redesign – other pages unchanged */
+      body.page-home .site-header {
+        background: rgba(11, 14, 20, 0.82);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+
+      /* Hero */
+      .hm-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 3.25rem 0 3rem;
+        background:
+          radial-gradient(ellipse 80% 60% at 85% 20%, rgba(0, 212, 255, 0.12), transparent 55%),
+          radial-gradient(ellipse 50% 40% at 10% 80%, rgba(0, 255, 136, 0.06), transparent 50%),
+          linear-gradient(165deg, #0b0e14 0%, #12161f 50%, #0e1420 100%);
+        border-bottom: 1px solid var(--border);
+      }
+      .hm-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(0, 212, 255, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 212, 255, 0.035) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 20%, transparent 75%);
+        pointer-events: none;
+      }
+      .hm-hero-grid {
+        position: relative;
+        z-index: 1;
+        max-width: 720px;
+      }
+      .hm-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.35rem 0.9rem;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--primary);
+        background: rgba(0, 212, 255, 0.1);
+        border: 1px solid rgba(0, 212, 255, 0.28);
+        margin-bottom: 1.15rem;
+      }
+      .hm-hero h1 {
+        font-size: clamp(2rem, 4.5vw, 3.2rem);
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        margin: 0 0 1rem;
+        color: #f1f5f9;
+      }
+      .hm-hero h1 em {
+        font-style: normal;
+        color: var(--primary);
+        text-shadow: 0 0 40px rgba(0, 212, 255, 0.25);
+      }
+      .hm-lead {
+        font-size: 1.05rem;
+        line-height: 1.65;
+        color: var(--text-muted);
+        max-width: 34rem;
+        margin: 0 0 1.75rem;
+      }
+      .hm-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+      .hm-btns .btn { min-height: 48px; padding-left: 1.4rem; padding-right: 1.4rem; font-weight: 700; }
+
+      /* Visual composition */
+      .hm-visual {
+        position: relative;
+        min-height: 320px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .hm-stage {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
+        height: 340px;
+      }
+      .hm-glow {
+        position: absolute;
+        width: 200px; height: 200px;
+        left: 50%; top: 45%;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(circle, rgba(0, 212, 255, 0.28), transparent 68%);
+        filter: blur(16px);
+        pointer-events: none;
+      }
+      .hm-chip {
+        position: absolute;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.12);
+        box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        animation: hmFloat 5s ease-in-out infinite;
+      }
+      .hm-chip-main {
+        width: 190px; height: 120px;
+        left: 50%; top: 48%;
+        transform: translate(-50%, -50%);
+        background: linear-gradient(145deg, #1a2a42, #0f1a2c);
+        color: var(--primary);
+        font-size: 0.9rem;
+        z-index: 3;
+        animation-name: hmFloatMain;
+      }
+      .hm-chip-a {
+        width: 100px; height: 72px;
+        left: 6%; top: 14%;
+        background: linear-gradient(145deg, #0d3d32, #082820);
+        color: var(--accent);
+        font-size: 0.7rem;
+        z-index: 2;
+        animation-delay: -1s;
+      }
+      .hm-chip-b {
+        width: 68px; height: 68px;
+        right: 8%; top: 16%;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #2a2040, #18122a);
+        font-size: 1.35rem;
+        z-index: 4;
+        animation-delay: -2s;
+      }
+      .hm-chip-c {
+        width: 88px; height: 56px;
+        left: 10%; bottom: 16%;
+        background: linear-gradient(145deg, #3a2818, #221810);
+        color: #ff6b35;
+        font-size: 0.65rem;
+        z-index: 2;
+        animation-delay: -0.5s;
+      }
+      .hm-chip-d {
+        width: 120px; height: 48px;
+        right: 8%; bottom: 18%;
+        background: linear-gradient(145deg, #e8e4d8, #c9c3b0);
+        color: #333;
+        font-size: 0.65rem;
+        z-index: 1;
+        animation-delay: -1.6s;
+      }
+      @keyframes hmFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+      }
+      @keyframes hmFloatMain {
+        0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+        50% { transform: translate(-50%, -50%) translateY(-10px); }
+      }
+
+      /* Trust */
+      .hm-trust {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.65rem 1.5rem;
+        padding: 0.95rem 1rem;
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--border);
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+      .hm-trust span { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+
+      /* Sections */
+      .hm-section { padding: 3rem 0; }
+      .hm-section-alt { background: var(--bg-card); }
+      .hm-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 1rem;
+        margin-bottom: 1.6rem;
+        flex-wrap: wrap;
+      }
+      .hm-head h2 {
+        font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+        font-weight: 800;
+        margin: 0 0 0.25rem;
+        letter-spacing: -0.02em;
+      }
+      .hm-head h2 span { color: var(--primary); }
+      .hm-head p { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
+
+      /* Categories */
+      .hm-cat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+        gap: 1rem;
+      }
+      .hm-cat {
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+      }
+      .hm-cat:hover {
+        transform: translateY(-4px);
+        border-color: rgba(0, 212, 255, 0.35);
+        box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+      }
+      .hm-cat-img {
+        height: 96px;
+        background: linear-gradient(160deg, #1a2235, #12161f);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .hm-cat-img img { width: 100%; height: 100%; object-fit: cover; }
+      .hm-cat-img .ic { font-size: 1.85rem; }
+      .hm-cat-body {
+        padding: 0.8rem 0.9rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+      }
+      .hm-cat-body h3 { font-size: 0.88rem; font-weight: 700; margin: 0; }
+      .hm-cat-arrow {
+        width: 26px; height: 26px;
+        border-radius: 50%;
+        background: rgba(0, 212, 255, 0.12);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        flex-shrink: 0;
+      }
+
+      /* Kit promo */
+      .hm-promo {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 1.75rem;
+        align-items: center;
+        padding: 2rem;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        background:
+          radial-gradient(ellipse at 90% 20%, rgba(255, 107, 53, 0.12), transparent 50%),
+          linear-gradient(135deg, #141a28, #0f1520);
+      }
+      .hm-promo-tag {
+        display: inline-block;
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #ff6b35;
+        background: rgba(255, 107, 53, 0.12);
+        border: 1px solid rgba(255, 107, 53, 0.3);
+        padding: 0.28rem 0.6rem;
+        border-radius: 6px;
+        margin-bottom: 0.75rem;
+      }
+      .hm-promo h2 {
+        font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+        font-weight: 800;
+        margin: 0 0 0.65rem;
+        line-height: 1.25;
+      }
+      .hm-promo p {
+        color: var(--text-muted);
+        margin: 0 0 1.35rem;
+        line-height: 1.6;
+        max-width: 28rem;
+      }
+      .hm-promo-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.6rem;
+      }
+      .hm-promo-chip {
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        padding: 0.9rem 0.4rem;
+        text-align: center;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+      .hm-promo-chip span { display: block; font-size: 1.4rem; margin-bottom: 0.3rem; }
+
+      /* Build ideas */
+      .hm-build-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 0.85rem;
+      }
+      .hm-build {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.2rem 0.9rem;
+        text-align: center;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      }
+      .hm-build:hover {
+        transform: translateY(-3px);
+        border-color: rgba(0, 212, 255, 0.3);
+        box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+      }
+      .hm-build .ic { font-size: 1.6rem; margin-bottom: 0.45rem; }
+      .hm-build h3 { font-size: 0.88rem; font-weight: 700; margin: 0; }
+
+      /* Why */
+      .hm-why {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+      }
+      .hm-why-card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.3rem 1.1rem;
+        transition: border-color 0.2s;
+      }
+      .hm-why-card:hover { border-color: rgba(0, 212, 255, 0.25); }
+      .hm-why-card .ic {
+        width: 40px; height: 40px;
+        border-radius: 10px;
+        background: rgba(0, 212, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        margin-bottom: 0.8rem;
+      }
+      .hm-why-card h3 { font-size: 0.95rem; font-weight: 700; margin: 0 0 0.35rem; }
+      .hm-why-card p { font-size: 0.85rem; color: var(--text-muted); margin: 0; line-height: 1.5; }
+
+      /* Final CTA */
+      .hm-final {
+        position: relative;
+        padding: 3.25rem 0;
+        text-align: center;
+        overflow: hidden;
+        background: linear-gradient(160deg, #0b0e14, #121a28);
+        border-top: 1px solid var(--border);
+      }
+      .hm-final::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(0, 212, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 212, 255, 0.05) 1px, transparent 1px);
+        background-size: 36px 36px;
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .hm-final .container { position: relative; z-index: 1; }
+      .hm-final h2 {
+        font-size: clamp(1.4rem, 3vw, 2rem);
+        font-weight: 800;
+        margin: 0 0 0.5rem;
+        letter-spacing: -0.02em;
+      }
+      .hm-final p { color: var(--text-muted); margin: 0 0 1.4rem; font-size: 1.05rem; }
+
+      .skel {
+        height: 280px;
+        border-radius: 14px;
+        background: linear-gradient(90deg, var(--bg-elevated), var(--bg-card), var(--bg-elevated));
+        background-size: 200% 100%;
+        animation: shimmer 1.2s infinite;
+      }
+      @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+      @media (max-width: 900px) {
+        .hm-hero-grid { grid-template-columns: 1fr; gap: 1.75rem; }
+        .hm-visual { min-height: 260px; order: -1; }
+        .hm-stage { height: 260px; max-width: 300px; }
+        .hm-chip-main { width: 150px; height: 96px; }
+        .hm-promo { grid-template-columns: 1fr; }
+        .hm-why { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 560px) {
+        .hm-hero { padding: 2rem 0 2.25rem; }
+        .hm-btns .btn { width: 100%; }
+        .hm-cat-grid {
+          display: flex;
+          overflow-x: auto;
+          gap: 0.75rem;
+          scroll-snap-type: x mandatory;
+          padding-bottom: 0.25rem;
+          -webkit-overflow-scrolling: touch;
+        }
+        .hm-cat { min-width: 140px; flex-shrink: 0; scroll-snap-align: start; }
+        .hm-build-grid {
+          display: flex;
+          overflow-x: auto;
+          gap: 0.75rem;
+          scroll-snap-type: x mandatory;
+        }
+        .hm-build { min-width: 130px; flex-shrink: 0; scroll-snap-align: start; }
+        .hm-why { grid-template-columns: 1fr; }
+        .hm-promo { padding: 1.35rem; }
+      }
+    </style>
 </head>
-<body class="home"><div id="header"></div><main>
-<section class="hero-home"><div class="container hero-grid"><div class="hero-copy"><span class="hero-badge">IoT • Electronics • Project Kits</span><h1><span>Build</span> Your<br>Next Idea.</h1><p>From ESP32 and Arduino to sensors, modules and complete IoT kits — find everything you need to turn your ideas into working projects.</p><div class="hero-btns"><a href="products.html" class="btn btn-primary">Shop Products →</a><a href="products.html?category=IoT%20Project%20Kits" class="btn btn-outline">Explore IoT Kits</a></div></div><div class="hero-visual"><img class="hero-product-composition" src="assets/images/pradex-hero-electronics.png" alt="ESP32, Arduino, sensors, breadboard and IoT modules"></div></div></section>
-<div class="trust"><div class="container trust-in"><div class="trust-item">✓ Tested Components</div><div class="trust-item">⚡ Fast Dispatch</div><div class="trust-item">₹ COD + UPI</div><div class="trust-item">▤ Tamil & English Guides</div><div class="trust-item">◉ WhatsApp Support</div></div></div>
-<section class="section tint"><div class="container"><div class="section-header"><div><h2 class="section-title">Shop by <span>Category</span></h2><p class="section-sub">Everything you need to start building.</p></div><a href="categories.html" class="btn btn-outline btn-sm">All categories</a></div><div class="category-grid" id="categoryGrid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div></section>
-<section class="section surface"><div class="container"><div class="section-header"><div><h2 class="section-title">Popular <span>Components</span></h2><p class="section-sub">Everything makers are building with right now.</p></div><a href="products.html" class="btn btn-outline btn-sm">View all products</a></div><div class="product-grid" id="featuredGrid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div></section>
-<section class="section tint"><div class="container"><div class="kit"><div class="kit-copy"><h2>Don't Know What Components You Need?</h2><p>Start with a complete IoT project kit and get the essential components you need to build your project.</p><a href="products.html?category=IoT%20Project%20Kits" class="btn btn-primary">Explore IoT Kits →</a></div><div class="kit-art"><span class="kit-label">Beginner Friendly</span><img id="kitImg" alt="Complete IoT project kit"></div></div><div class="product-grid" id="kitsGrid" style="margin-top:1.25rem"></div></div></section>
-<section class="section surface"><div class="container"><div class="section-header"><div><h2 class="section-title">What Will You <span>Build Next?</span></h2><p class="section-sub">Explore project ideas and find the parts to make them real.</p></div></div><div class="project-grid">
-<a class="project" href="products.html?search=smart%20home"><i>⌂</i><h3>Smart Home</h3><p>Connected comfort and control.</p></a><a class="project" href="products.html?search=irrigation"><i>♧</i><h3>Smart Irrigation</h3><p>Smarter watering with sensors.</p></a><a class="project" href="products.html?search=robotics"><i>⚙</i><h3>Robotics</h3><p>Motors, motion and intelligence.</p></a><a class="project" href="products.html?search=weather"><i>☁</i><h3>Weather Monitoring</h3><p>Measure your environment.</p></a><a class="project" href="products.html?search=security"><i>◇</i><h3>Security Systems</h3><p>Detect, alert and stay secure.</p></a><a class="project" href="products.html?search=automation"><i>↻</i><h3>Automation</h3><p>Make everyday tasks effortless.</p></a>
-</div></div></section>
-<section class="section tint"><div class="container"><div class="section-header"><div><h2 class="section-title">Why <span>PRADEX?</span></h2><p class="section-sub">Built for curious minds and practical projects.</p></div></div><div class="why-grid"><div class="why"><i>✓</i><h3>Tested Components</h3><p>Components selected for reliable project building.</p></div><div class="why"><i>♟</i><h3>Maker Friendly</h3><p>Products for students, beginners and experienced makers.</p></div><div class="why"><i>⚡</i><h3>Project Ready</h3><p>Components and kits designed around real projects.</p></div><div class="why"><i>◉</i><h3>Fast Support</h3><p>Get help when choosing the right components.</p></div></div></div></section>
-<section class="final-cta"><div class="container final-inner"><h2>Your Next Project Starts Here.</h2><p>Pick your components. Build your idea. Make it real.</p><a href="products.html" class="btn btn-primary">Start Shopping →</a></div></section></main><div id="footer"></div>
-<script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/cart.js"></script><script src="assets/js/auth.js"></script><script src="assets/js/utils.js"></script><script src="assets/js/components.js"></script><script>
-document.getElementById("header").innerHTML=renderHeader("home");document.getElementById("footer").innerHTML=renderFooter(true);Cart.updateBadge();
-function visual(id,p,fallback){const el=document.getElementById(id);if(!el)return;el.src=p?(Utils.imageUrl(p.image_url,600)||Utils.placeholderImage(p.name)):Utils.placeholderImage(fallback);el.alt=p?.name||fallback;el.onerror=function(){this.onerror=null;this.src=Utils.placeholderImage(this.alt)}}
-async function loadHome(){const[catRes,feat,kits]=await Promise.all([API.getCategories(),API.getFeaturedProducts(),API.getProducts({category:"IoT Project Kits"})]);const fp=feat.success?(feat.data||[]):[],kp=kits.success?(kits.data||[]):[];if(catRes.success)document.getElementById("categoryGrid").innerHTML=(catRes.data||[]).slice(0,8).map(c=>`<a href="products.html?category=${encodeURIComponent(c.name)}" class="category-card"><img src="${Utils.imageUrl(c.image_url,400)||Utils.placeholderImage(c.name)}" alt="${c.name}" loading="lazy"><h3>${c.name}</h3><span class="arrow">→</span></a>`).join("")||"<p>No categories</p>";document.getElementById("featuredGrid").innerHTML=feat.success?fp.slice(0,8).map(productCardHTML).join("")||"<p>No products yet</p>":"<p>Unable to load products</p>";document.getElementById("kitsGrid").innerHTML=kits.success?kp.slice(0,4).map(productCardHTML).join(""):"";visual("kitImg",kp[0]||fp[0],"IoT Project Kit")}loadHome();
-</script></body></html>
+<body class="page-home">
+    <div id="header"></div>
+
+    <!-- HERO -->
+    <section class="hm-hero">
+        <div class="container hm-hero-grid">
+            <div>
+                <span class="hm-badge">IoT · Electronics · Project Kits</span>
+                <h1><em>Build</em> Your Next Idea.</h1>
+                <p class="hm-lead">ESP32, Arduino, sensors, modules and complete IoT kits — everything you need to turn ideas into working projects.</p>
+                <div class="hm-btns">
+                    <a href="products.html" class="btn btn-primary">Shop Products</a>
+                    <a href="products.html?category=IoT%20Project%20Kits" class="btn btn-outline">Explore IoT Kits</a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <div class="hm-trust">
+        <span>✅ Tested components</span>
+        <span>⚡ Fast dispatch</span>
+        <span>₹ COD + UPI</span>
+        <span>📘 Tamil &amp; English guides</span>
+        <span>💬 WhatsApp support</span>
+    </div>
+
+    <!-- CATEGORIES -->
+    <section class="hm-section">
+        <div class="container">
+            <div class="hm-head">
+                <div>
+                    <h2>Shop by <span>Category</span></h2>
+                    <p>Boards, sensors, modules &amp; kits</p>
+                </div>
+                <a href="categories.html" class="btn btn-outline btn-sm">All categories</a>
+            </div>
+            <div class="hm-cat-grid" id="categoryGrid">
+                <div class="skel" style="height:140px"></div>
+                <div class="skel" style="height:140px"></div>
+                <div class="skel" style="height:140px"></div>
+                <div class="skel" style="height:140px"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURED -->
+    <section class="hm-section hm-section-alt">
+        <div class="container">
+            <div class="hm-head">
+                <div>
+                    <h2>Featured <span>Products</span></h2>
+                    <p>Popular picks for your next project</p>
+                </div>
+                <a href="products.html" class="btn btn-outline btn-sm">View all</a>
+            </div>
+            <div class="product-grid" id="featuredGrid">
+                <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KIT PROMO -->
+    <section class="hm-section">
+        <div class="container">
+            <div class="hm-promo">
+                <div>
+                    <span class="hm-promo-tag">Beginner friendly</span>
+                    <h2>Don't know which components you need?</h2>
+                    <p>Start with a complete IoT project kit — essential parts bundled so you can build faster.</p>
+                    <a href="products.html?category=IoT%20Project%20Kits" class="btn btn-primary">Explore IoT Kits</a>
+                </div>
+                <div class="hm-promo-grid" aria-hidden="true">
+                    <div class="hm-promo-chip"><span>📟</span>ESP32</div>
+                    <div class="hm-promo-chip"><span>📡</span>Sensors</div>
+                    <div class="hm-promo-chip"><span>🔌</span>Relay</div>
+                    <div class="hm-promo-chip"><span>🧩</span>Breadboard</div>
+                    <div class="hm-promo-chip"><span>🔗</span>Wires</div>
+                    <div class="hm-promo-chip"><span>⚙️</span>Motors</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KITS GRID -->
+    <section class="hm-section hm-section-alt" id="kitsSection">
+        <div class="container">
+            <div class="hm-head">
+                <div>
+                    <h2>IoT <span>Project Kits</span></h2>
+                    <p>Complete kits with guides</p>
+                </div>
+                <a href="products.html?category=IoT%20Project%20Kits" class="btn btn-outline btn-sm">Explore kits</a>
+            </div>
+            <div class="product-grid" id="kitsGrid"></div>
+        </div>
+    </section>
+
+    <!-- BUILD IDEAS -->
+    <section class="hm-section">
+        <div class="container">
+            <div class="hm-head">
+                <div>
+                    <h2>What will you <span>build</span>?</h2>
+                    <p>Pick a direction — then shop the parts</p>
+                </div>
+            </div>
+            <div class="hm-build-grid">
+                <a class="hm-build" href="products.html?category=Modules"><div class="ic">🏠</div><h3>Smart Home</h3></a>
+                <a class="hm-build" href="products.html?category=Sensors"><div class="ic">💧</div><h3>Irrigation</h3></a>
+                <a class="hm-build" href="products.html?category=Components"><div class="ic">🤖</div><h3>Robotics</h3></a>
+                <a class="hm-build" href="products.html?category=Sensors"><div class="ic">☁️</div><h3>Weather</h3></a>
+                <a class="hm-build" href="products.html?category=Modules"><div class="ic">🔒</div><h3>Security</h3></a>
+                <a class="hm-build" href="products.html?category=IoT%20Project%20Kits"><div class="ic">⚙️</div><h3>Automation</h3></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY -->
+    <section class="hm-section hm-section-alt">
+        <div class="container">
+            <div class="hm-head">
+                <div>
+                    <h2>Why <span>Pradeep Tech Verse</span></h2>
+                    <p>Built for students, makers and real projects</p>
+                </div>
+            </div>
+            <div class="hm-why">
+                <div class="hm-why-card">
+                    <div class="ic">✅</div>
+                    <h3>Tested components</h3>
+                    <p>Parts selected for reliable project builds.</p>
+                </div>
+                <div class="hm-why-card">
+                    <div class="ic">📘</div>
+                    <h3>Maker friendly</h3>
+                    <p>Tamil &amp; English guides for beginners and pros.</p>
+                </div>
+                <div class="hm-why-card">
+                    <div class="ic">📦</div>
+                    <h3>Project ready</h3>
+                    <p>Boards, sensors and kits for real builds.</p>
+                </div>
+                <div class="hm-why-card">
+                    <div class="ic">💬</div>
+                    <h3>Fast support</h3>
+                    <p>WhatsApp help when choosing components.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="hm-final">
+        <div class="container">
+            <h2>Your next project starts here.</h2>
+            <p>Pick your components. Build your idea. Make it real.</p>
+            <a href="products.html" class="btn btn-primary">Start Shopping</a>
+        </div>
+    </section>
+
+    <div id="footer"></div>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script>
+        document.getElementById("header").innerHTML = renderHeader("home");
+        document.getElementById("footer").innerHTML = renderFooter(true);
+        Cart.updateBadge();
+
+        const CAT_ICONS = {
+            "ESP Boards": "📶", "Arduino": "🔌", "Sensors": "📡", "Modules": "🧩",
+            "IoT Project Kits": "📦", "Components": "⚙️", "Tools": "🔧", "Accessories": "📎"
+        };
+
+        function categoryCardHTML(c) {
+            const icon = CAT_ICONS[c.name] || "📦";
+            const img = Utils.imageUrl(c.image_url, 400);
+            return `
+            <a href="products.html?category=${encodeURIComponent(c.name)}" class="hm-cat">
+                <div class="hm-cat-img">
+                    ${img
+                        ? `<img src="${img}" alt="${c.name}" loading="lazy" onerror="this.parentNode.innerHTML='<span class=ic>${icon}</span>'">`
+                        : `<span class="ic">${icon}</span>`}
+                </div>
+                <div class="hm-cat-body">
+                    <h3>${c.name}</h3>
+                    <span class="hm-cat-arrow">→</span>
+                </div>
+            </a>`;
+        }
+
+        async function loadHome() {
+            const [catRes, feat, kits] = await Promise.all([
+                API.getCategories(),
+                API.getFeaturedProducts(),
+                API.getProducts({ category: "IoT Project Kits" })
+            ]);
+
+            if (catRes.success) {
+                document.getElementById("categoryGrid").innerHTML =
+                    (catRes.data || []).slice(0, 8).map(categoryCardHTML).join("") ||
+                    "<p style='color:var(--text-muted)'>No categories yet</p>";
+            }
+
+            document.getElementById("featuredGrid").innerHTML = feat.success
+                ? (feat.data || []).slice(0, 8).map(productCardHTML).join("") ||
+                  "<p style='color:var(--text-muted)'>No products yet</p>"
+                : "<p style='color:var(--text-muted)'>Unable to load products</p>";
+
+            const kitList = kits.success ? (kits.data || []).slice(0, 4) : [];
+            document.getElementById("kitsGrid").innerHTML = kitList.length
+                ? kitList.map(productCardHTML).join("")
+                : "";
+            if (!kitList.length) {
+                const sec = document.getElementById("kitsSection");
+                if (sec) sec.style.display = "none";
+            }
+        }
+
+        loadHome();
+    </script>
+</body>
+</html>

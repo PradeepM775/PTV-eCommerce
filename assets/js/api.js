@@ -7,21 +7,40 @@
 
 const API = {
     _cache: {},
-    _cacheTTL: 120000, // 2 min memory cache
+    _cacheTTL: 120000, // live account/order data: 2 minutes
+    _catalogTTL: 900000, // products/categories/settings: 15 minutes
     _inflight: {},     // dedupe parallel identical requests
     _SS_KEY: "ptv_api_cache_v1",
+    _LS_KEY: "ptv_catalog_cache_v1",
+
+    _isCatalogKey(key) {
+        return /^(getProducts|getCategories|getPaymentSettings|getStoreSettings):/.test(key || "");
+    },
+
+    _ttlFor(key) {
+        return this._isCatalogKey(key) ? this._catalogTTL : this._cacheTTL;
+    },
 
     clearCache() {
         this._cache = {};
         try { sessionStorage.removeItem(this._SS_KEY); } catch (e) {}
+        try { localStorage.removeItem(this._LS_KEY); } catch (e) {}
     },
 
     _readSession(key) {
         try {
             const all = JSON.parse(sessionStorage.getItem(this._SS_KEY) || "{}");
             const row = all[key];
-            if (row && Date.now() - row.t < this._cacheTTL) return row.v;
+            if (row && Date.now() - row.t < this._ttlFor(key)) return row.v;
         } catch (e) {}
+        // Catalog data survives page/browser restarts for instant repeat loads.
+        if (this._isCatalogKey(key)) {
+            try {
+                const all = JSON.parse(localStorage.getItem(this._LS_KEY) || "{}");
+                const row = all[key];
+                if (row && Date.now() - row.t < this._catalogTTL) return row.v;
+            } catch (e) {}
+        }
         return null;
     },
 
@@ -34,6 +53,15 @@ const API = {
             if (keys.length > 12) keys.slice(0, keys.length - 12).forEach(k => delete all[k]);
             sessionStorage.setItem(this._SS_KEY, JSON.stringify(all));
         } catch (e) {}
+        if (this._isCatalogKey(key)) {
+            try {
+                const all = JSON.parse(localStorage.getItem(this._LS_KEY) || "{}");
+                all[key] = { t: Date.now(), v: value };
+                const keys = Object.keys(all);
+                if (keys.length > 6) keys.slice(0, keys.length - 6).forEach(k => delete all[k]);
+                localStorage.setItem(this._LS_KEY, JSON.stringify(all));
+            } catch (e) {}
+        }
     },
 
     /**
@@ -52,7 +80,7 @@ const API = {
         const cacheKey = isRead ? action + ":" + JSON.stringify(data || {}) : null;
 
         if (cacheKey) {
-            if (this._cache[cacheKey] && Date.now() - this._cache[cacheKey].t < this._cacheTTL) {
+            if (this._cache[cacheKey] && Date.now() - this._cache[cacheKey].t < this._ttlFor(cacheKey)) {
                 return this._cache[cacheKey].v;
             }
             const ss = this._readSession(cacheKey);
@@ -76,7 +104,7 @@ const API = {
             try {
                 const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
                 // Fast timeout — never hang UI (Apps Script cold start can be slow)
-                const timer = controller ? setTimeout(() => controller.abort(), 12000) : null;
+                const timer = controller ? setTimeout(() => controller.abort(), 7000) : null;
                 const res = await fetch(url, {
                     method: "POST",
                     redirect: "follow",
@@ -404,7 +432,7 @@ const API = {
             case "generateOTP":
                 // In real mode Apps Script generates & emails. Here we just acknowledge.
                 console.log("[DEMO] OTP would be sent to", data.email, "→ Use 123456");
-                return { success: true, message: "OTP sent to your email (Demo: use 123456)", data: { expires_in: 300 } };
+                return { success: true, message: "Demo OTP: 123456 (no email in demo mode)", data: { expires_in: 300, demo_otp: "123456" } };
 
             case "verifyOTP":
                 if (data.otp === "123456") {
