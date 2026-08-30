@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" href="assets/images/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="assets/images/favicon-32.png" sizes="32x32">
+    <link rel="apple-touch-icon" href="assets/images/favicon-180.png">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout – PRADEX</title>
     <link rel="stylesheet" href="assets/css/style.css">
@@ -54,9 +58,11 @@
         }
 
         function renderCheckout() {
-            const subtotal = Cart.subtotal();
-            const shipping = subtotal >= freeMin ? 0 : shippingFee;
-            const total = subtotal + shipping;
+            const totals = recomputeTotals();
+            const subtotal = totals.subtotal;
+            const shipping = totals.shipping;
+            const discount = totals.discount;
+            const total = totals.total;
             const enableCod = store.enable_cod !== false;
             const enableUpi = store.enable_upi !== false && store.upi_id;
             let defaultPay = enableUpi ? "upi" : (enableCod ? "cod" : "cod");
@@ -155,9 +161,18 @@
                         <span>${i.name} × ${i.quantity}</span>
                         <span>${Utils.formatPrice(i.selling_price * i.quantity)}</span>
                     </div>`).join("")}
-                    <div class="summary-row" style="margin-top:1rem"><span>Subtotal</span><span>${Utils.formatPrice(subtotal)}</span></div>
-                    <div class="summary-row"><span>Shipping</span><span>${shipping === 0 ? "FREE" : Utils.formatPrice(shipping)}</span></div>
-                    <div class="summary-row total"><span>Total</span><span>${Utils.formatPrice(total)}</span></div>
+                    <div class="summary-row" style="margin-top:1rem"><span>Subtotal</span><span id="sumSubtotal">${Utils.formatPrice(subtotal)}</span></div>
+                    <div class="summary-row" id="discountRow" style="display:none;color:var(--success)"><span>Discount <small id="couponLabel"></small></span><span id="sumDiscount">−₹0</span></div>
+                    <div class="summary-row"><span>Shipping</span><span id="sumShipping">${shipping === 0 ? "FREE" : Utils.formatPrice(shipping)}</span></div>
+                    <div style="margin:0.85rem 0;padding-top:0.75rem;border-top:1px solid var(--border)">
+                        <label style="font-size:0.8rem;color:var(--text-muted)">Coupon code</label>
+                        <div style="display:flex;gap:0.5rem;margin-top:0.35rem">
+                            <input type="text" id="couponInput" class="form-control" placeholder="Enter code" style="text-transform:uppercase">
+                            <button type="button" class="btn btn-outline btn-sm" id="applyCouponBtn" onclick="applyCoupon()">Apply</button>
+                        </div>
+                        <p id="couponMsg" style="font-size:0.8rem;margin-top:0.4rem;color:var(--text-muted)"></p>
+                    </div>
+                    <div class="summary-row total"><span>Total</span><span id="sumTotal">${Utils.formatPrice(total)}</span></div>
                 </div>
             </div>`;
 
@@ -201,6 +216,59 @@
                 .catch(() => Utils.toast(id, "info"));
         }
 
+        window._appliedCoupon = null; // { code, discount }
+
+        function recomputeTotals() {
+            const subtotal = Cart.subtotal();
+            const shipping = subtotal >= freeMin ? 0 : shippingFee;
+            const discount = (window._appliedCoupon && window._appliedCoupon.discount) || 0;
+            const total = Math.max(0, subtotal + shipping - discount);
+            const el = (id) => document.getElementById(id);
+            if (el("sumSubtotal")) el("sumSubtotal").textContent = Utils.formatPrice(subtotal);
+            if (el("sumShipping")) el("sumShipping").textContent = shipping === 0 ? "FREE" : Utils.formatPrice(shipping);
+            if (el("sumTotal")) el("sumTotal").textContent = Utils.formatPrice(total);
+            const row = el("discountRow");
+            if (row) {
+                if (discount > 0) {
+                    row.style.display = "flex";
+                    el("sumDiscount").textContent = "−" + Utils.formatPrice(discount);
+                    el("couponLabel").textContent = window._appliedCoupon ? "(" + window._appliedCoupon.code + ")" : "";
+                } else {
+                    row.style.display = "none";
+                }
+            }
+            const btn = document.querySelector("#checkoutForm button[type=submit]");
+            if (btn && !btn.disabled) btn.textContent = "Place Order – " + Utils.formatPrice(total);
+            return { subtotal, shipping, discount, total };
+        }
+
+        async function applyCoupon() {
+            const input = document.getElementById("couponInput");
+            const msg = document.getElementById("couponMsg");
+            const code = (input?.value || "").trim().toUpperCase();
+            if (!code) {
+                Utils.toast("Enter coupon code", "error");
+                return;
+            }
+            const subtotal = Cart.subtotal();
+            msg.textContent = "Checking…";
+            const res = await API.validateCoupon(code, subtotal);
+            if (!res.success) {
+                window._appliedCoupon = null;
+                recomputeTotals();
+                msg.textContent = res.message || "Invalid coupon";
+                msg.style.color = "var(--danger)";
+                Utils.toast(res.message || "Invalid coupon", "error");
+                return;
+            }
+            const discount = Number(res.data.discount) || 0;
+            window._appliedCoupon = { code: res.data.code || code, discount, type: res.data.type, value: res.data.value };
+            recomputeTotals();
+            msg.textContent = "Coupon applied − " + Utils.formatPrice(discount);
+            msg.style.color = "var(--success)";
+            Utils.toast("Coupon applied", "success");
+        }
+
         async function placeOrder(e) {
             e.preventDefault();
             const form = e.target;
@@ -210,14 +278,20 @@
                 Utils.toast("Select payment method", "error");
                 return;
             }
-            const subtotal = Cart.subtotal();
-            const shipping = subtotal >= freeMin ? 0 : shippingFee;
-            const total = subtotal + shipping;
+            const totals = recomputeTotals();
+            const subtotal = totals.subtotal;
+            const shipping = totals.shipping;
+            const discount = totals.discount;
+            const total = totals.total;
 
             const address = [
                 fd.get("address1"), fd.get("address2"), fd.get("city"),
                 fd.get("state"), fd.get("pincode"), fd.get("landmark")
-            ].filter(Boolean).join(", ");
+            ].filter(Boolean).map(s => String(s).trim()).filter(s => s && !/drive\.google|thumbnail\?id=/i.test(s)).join(", ");
+            if (!address || address.length < 8) {
+                Utils.toast("Enter a valid delivery address", "error");
+                return;
+            }
 
             let paymentProofUrl = "";
             if (paymentMethod === "upi") {
@@ -262,7 +336,8 @@
                 quantity: items.map(i => i.quantity).join(","),
                 subtotal,
                 shipping,
-                discount: 0,
+                discount,
+                coupon_code: (window._appliedCoupon && window._appliedCoupon.code) || "",
                 total,
                 payment_method: paymentMethod,
                 payment_id: "",

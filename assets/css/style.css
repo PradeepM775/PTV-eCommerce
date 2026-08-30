@@ -40,6 +40,65 @@ body {
     line-height: 1.6;
     min-height: 100vh;
     overflow-x: hidden;
+    position: relative;
+}
+
+/* Ambient animated glow – client storefront only */
+body:not(.admin-body)::before,
+body:not(.admin-body)::after {
+    content: "";
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(80px);
+    opacity: 0.55;
+    will-change: transform, opacity;
+}
+body:not(.admin-body)::before {
+    width: min(55vw, 520px);
+    height: min(55vw, 520px);
+    top: -12%;
+    left: -8%;
+    background: radial-gradient(circle, rgba(0, 212, 255, 0.22) 0%, rgba(0, 212, 255, 0.06) 40%, transparent 70%);
+    animation: bgGlowA 14s ease-in-out infinite alternate;
+}
+body:not(.admin-body)::after {
+    width: min(50vw, 480px);
+    height: min(50vw, 480px);
+    bottom: -15%;
+    right: -10%;
+    background: radial-gradient(circle, rgba(0, 255, 136, 0.14) 0%, rgba(255, 107, 53, 0.08) 35%, transparent 70%);
+    animation: bgGlowB 18s ease-in-out infinite alternate;
+}
+@keyframes bgGlowA {
+    0%   { transform: translate(0, 0) scale(1); opacity: 0.4; }
+    50%  { transform: translate(12%, 18%) scale(1.15); opacity: 0.65; }
+    100% { transform: translate(6%, 8%) scale(1.05); opacity: 0.5; }
+}
+@keyframes bgGlowB {
+    0%   { transform: translate(0, 0) scale(1); opacity: 0.35; }
+    50%  { transform: translate(-14%, -12%) scale(1.2); opacity: 0.55; }
+    100% { transform: translate(-6%, -4%) scale(1.08); opacity: 0.45; }
+}
+/* Keep page content above glow */
+body:not(.admin-body) > * {
+    position: relative;
+    z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+    body:not(.admin-body)::before,
+    body:not(.admin-body)::after {
+        animation: none;
+        opacity: 0.35;
+    }
+}
+@media (max-width: 768px) {
+    body:not(.admin-body)::before,
+    body:not(.admin-body)::after {
+        filter: blur(60px);
+        opacity: 0.4;
+    }
 }
 
 a { color: var(--primary); text-decoration: none; transition: color var(--transition); }
