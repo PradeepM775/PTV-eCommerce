@@ -163,7 +163,21 @@ function renderFooter(full = false) {
     </footer>`;
 }
 
+
+/** Move drawer + overlay to document.body so position:fixed is never trapped by header */
+function mountMobileNav() {
+    const drawer = document.getElementById("mobileNav");
+    const overlay = document.getElementById("navOverlay");
+    if (drawer && drawer.parentElement !== document.body) {
+        document.body.appendChild(drawer);
+    }
+    if (overlay && overlay.parentElement !== document.body) {
+        document.body.appendChild(overlay);
+    }
+}
+
 function toggleMobileNav() {
+    mountMobileNav();
     const drawer = document.getElementById("mobileNav");
     const overlay = document.getElementById("navOverlay");
     const btn = document.getElementById("hamburgerBtn");
@@ -177,6 +191,7 @@ function toggleMobileNav() {
 }
 
 function closeMobileNav() {
+    mountMobileNav();
     document.getElementById("mobileNav")?.classList.remove("open");
     document.getElementById("navOverlay")?.classList.remove("open");
     document.getElementById("hamburgerBtn")?.setAttribute("aria-expanded", "false");
@@ -203,6 +218,9 @@ function submitSearch(e) {
     closeSearch();
     if (q) window.location.href = `products.html?search=${encodeURIComponent(q)}`;
 }
+
+document.addEventListener("DOMContentLoaded", mountMobileNav);
+if (document.readyState !== "loading") setTimeout(mountMobileNav, 0);
 
 document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {

@@ -352,30 +352,32 @@
             }
 
             btn.textContent = "Placing Order...";
-            const res = await API.createOrder(orderData);
-            if (res.success) {
-                Cart.clear();
-                // Save payment proof for admin view (by order id)
-                if (orderData._local_proof && res.data && res.data.order_id) {
+            let res;
+            try {
+                res = await API.createOrder(orderData);
+            } catch (err) {
+                res = { success: false, message: (err && err.message) || "Network error. Try again.", data: null };
+            }
+            if (res && res.success && res.data && res.data.order_id) {
+                try { Cart.clear(); } catch (e) {}
+                if (orderData._local_proof) {
                     try {
                         const proofs = JSON.parse(localStorage.getItem("ptv_payment_proofs") || "{}");
                         proofs[res.data.order_id] = orderData._local_proof;
-                        // also by payment_proof_url key if present
                         if (orderData.payment_proof_url) proofs[orderData.payment_proof_url] = orderData._local_proof;
                         localStorage.setItem("ptv_payment_proofs", JSON.stringify(proofs));
                     } catch (e) {}
                 }
-
                 const q = new URLSearchParams({
                     order_id: res.data.order_id,
                     method: paymentMethod
                 });
                 window.location.href = `payment-success.html?${q}`;
-            } else {
-                Utils.toast(res.message || "Order failed", "error");
-                btn.disabled = false;
-                btn.textContent = `Place Order – ${Utils.formatPrice(total)}`;
+                return;
             }
+            Utils.toast((res && res.message) || "Order failed. Please try again.", "error");
+            btn.disabled = false;
+            btn.textContent = "Place Order – " + Utils.formatPrice(total);
         }
     </script>
 </body>
