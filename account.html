@@ -58,6 +58,7 @@
     <script src="assets/js/cart.js"></script>
     <script src="assets/js/auth.js"></script>
     <script src="assets/js/utils.js"></script>
+    <script src="assets/js/invoice.js"></script>
     <script src="assets/js/components.js"></script>
     <script>
         document.getElementById("header").innerHTML = renderHeader("account");
@@ -72,6 +73,7 @@
         async function init() {
             const res = await API.getUserOrders(user.email);
             orders = res.success ? (res.data || []).slice().reverse() : [];
+            window._userOrders = orders;
             render();
             const tab = location.hash.replace("#","") || "overview";
             showTab(tab);
@@ -173,6 +175,8 @@
                 </div>
                 <div style="margin-top:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap">
                     <a class="btn btn-sm btn-outline" href="track-order.html?order_id=${encodeURIComponent(o.order_id)}">Track</a>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="Invoice && Invoice.print(window._userOrders.find(x=>x.order_id===${JSON.stringify(o.order_id)}))">📄 Invoice</button>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="Invoice && Invoice.download(window._userOrders.find(x=>x.order_id===${JSON.stringify(o.order_id)}))">⬇ Download</button>
                     ${o.tracking_number ? `<span style="font-size:0.8rem;color:var(--text-muted);align-self:center">AWB: ${o.tracking_number}</span>` : ""}
                 </div>
             </div>`;

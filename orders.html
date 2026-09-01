@@ -39,6 +39,7 @@
     <script src="assets/js/cart.js"></script>
     <script src="assets/js/auth.js"></script>
     <script src="assets/js/utils.js"></script>
+    <script src="assets/js/invoice.js"></script>
     <script src="assets/js/components.js"></script>
     <script>
         document.getElementById("header").innerHTML = renderHeader("account");
@@ -75,7 +76,8 @@
                     return;
                 }
 
-                el.innerHTML = list.map(o => `
+                window._userOrders = list;
+                el.innerHTML = list.map((o, idx) => `
                     <div class="oh-card">
                         <div class="oh-top">
                             <span class="oh-id">${o.order_id}</span>
@@ -90,7 +92,8 @@
                         </div>
                         <div class="oh-actions">
                             <a class="btn btn-primary btn-sm" href="track-order.html?order_id=${encodeURIComponent(o.order_id)}&contact=${encodeURIComponent(user.email || o.phone || "")}">Track Order</a>
-                            <a class="btn btn-outline btn-sm" href="account.html#orders">Account</a>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="Invoice.print(window._userOrders[${idx}])">📄 Invoice</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="Invoice.download(window._userOrders[${idx}])">⬇ Download</button>
                         </div>
                     </div>
                 `).join("");
