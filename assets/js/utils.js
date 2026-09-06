@@ -141,3 +141,22 @@ Utils.compressImage = function(file, maxEdge = 1200, quality = 0.75) {
         reader.readAsDataURL(file);
     });
 };
+
+
+Utils.wa = {
+    customerHelp(orderId) {
+        return (
+            "👋 *Hi PRADEX Support!*\n\n" +
+            "I need help with my order.\n" +
+            "📦 *Order ID:* " + (orderId || "—") + "\n\n" +
+            "Please assist. Thank you!"
+        );
+    },
+    open(phone, text) {
+        let p = String(phone || "").replace(/\D/g, "");
+        if (p.length === 10) p = "91" + p;
+        if (!p) return false;
+        window.open("https://wa.me/" + p + "?text=" + encodeURIComponent(text || ""), "_blank");
+        return true;
+    }
+};

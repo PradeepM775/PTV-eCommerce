@@ -81,7 +81,18 @@
                     <div class="summary-row"><span>Shipping</span><span>${shipping === 0 ? "FREE" : Utils.formatPrice(shipping)}</span></div>
                     <div class="summary-row"><span>Discount</span><span>₹0</span></div>
                     <div class="summary-row total"><span>Total</span><span>${Utils.formatPrice(total)}</span></div>
-                    ${subtotal < CONFIG.FREE_SHIPPING_MIN ? `<p style="font-size:0.8rem;color:var(--text-muted);margin:0.75rem 0">Add ${Utils.formatPrice(CONFIG.FREE_SHIPPING_MIN - subtotal)} more for free shipping</p>` : ""}
+                    <div class="ship-progress" style="margin:0.85rem 0 0.5rem">
+                        ${subtotal >= CONFIG.FREE_SHIPPING_MIN
+                          ? `<p style="font-size:0.85rem;color:var(--success,#00c853);margin:0 0 0.4rem;font-weight:600">✓ You unlocked FREE shipping!</p>`
+                          : `<p style="font-size:0.8rem;color:var(--text-muted);margin:0 0 0.4rem">Add <strong>${Utils.formatPrice(CONFIG.FREE_SHIPPING_MIN - subtotal)}</strong> more for free shipping</p>`}
+                        <div style="height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;border:1px solid var(--border)">
+                          <div style="height:100%;width:${Math.min(100, Math.round(subtotal / CONFIG.FREE_SHIPPING_MIN * 100))}%;background:linear-gradient(90deg,var(--primary,#137fec),#00e5a8);border-radius:99px;transition:width .3s"></div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-dim);margin-top:0.25rem">
+                          <span>${Utils.formatPrice(subtotal)}</span>
+                          <span>Free at ${Utils.formatPrice(CONFIG.FREE_SHIPPING_MIN)}</span>
+                        </div>
+                    </div>
                     <a href="checkout.html" class="btn btn-primary btn-block" style="margin-top:1rem">Proceed to Checkout</a>
                 </div>
             </div>

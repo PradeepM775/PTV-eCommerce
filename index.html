@@ -310,16 +310,46 @@
         gap: 0.6rem;
       }
       .hm-promo-chip {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.75rem 0.5rem;
+        border-radius: 14px;
         background: rgba(255,255,255,0.04);
         border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 12px;
-        padding: 0.9rem 0.4rem;
-        text-align: center;
+        text-decoration: none;
+        color: #e2e8f0;
         font-size: 0.72rem;
         font-weight: 600;
-        color: var(--text-muted);
+        text-align: center;
+        transition: border-color .2s, transform .2s, background .2s;
       }
-      .hm-promo-chip span { display: block; font-size: 1.4rem; margin-bottom: 0.3rem; }
+      .hm-promo-chip:hover {
+        border-color: rgba(19,127,252,0.45);
+        background: rgba(19,127,252,0.1);
+        transform: translateY(-2px);
+      }
+      .hm-promo-img {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #0b1220;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255,255,255,0.08);
+      }
+      .hm-promo-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .hm-promo-label { line-height: 1.2; }
+      /* promo chip emoji span removed */
 
       /* Build ideas */
       .hm-build-grid {
@@ -456,7 +486,8 @@
         .hm-why-card { padding: 1.1rem 1rem; }
         .hm-promo { padding: 1.15rem; border-radius: 14px; }
         .hm-promo-grid { grid-template-columns: repeat(3, 1fr); gap: 0.45rem; }
-        .hm-promo-chip { padding: 0.7rem 0.25rem; font-size: 0.65rem; }
+        .hm-promo-chip { padding: 0.65rem 0.25rem; font-size: 0.65rem; }
+        .hm-promo-img { width: 44px; height: 44px; border-radius: 10px; }
         .hm-final { padding: 2.25rem 0; }
         .hm-final h2 { font-size: 1.35rem; padding: 0 0.5rem; }
         .hm-final p { font-size: 0.95rem; padding: 0 0.5rem; }
@@ -545,13 +576,31 @@
                     <p>Start with a complete IoT project kit — essential parts bundled so you can build faster.</p>
                     <a href="products.html?category=IoT%20Project%20Kits" class="btn btn-primary">Explore IoT Kits</a>
                 </div>
-                <div class="hm-promo-grid" aria-hidden="true">
-                    <div class="hm-promo-chip"><span>📟</span>ESP32</div>
-                    <div class="hm-promo-chip"><span>📡</span>Sensors</div>
-                    <div class="hm-promo-chip"><span>🔌</span>Relay</div>
-                    <div class="hm-promo-chip"><span>🧩</span>Breadboard</div>
-                    <div class="hm-promo-chip"><span>🔗</span>Wires</div>
-                    <div class="hm-promo-chip"><span>⚙️</span>Motors</div>
+                <div class="hm-promo-grid" id="promoChipGrid">
+                    <a class="hm-promo-chip" href="products.html?search=ESP32">
+                        <span class="hm-promo-img"><img src="assets/images/pradex-hero-electronics-optimized.webp" alt="ESP32" loading="lazy"></span>
+                        <span class="hm-promo-label">ESP32</span>
+                    </a>
+                    <a class="hm-promo-chip" href="products.html?category=Sensors">
+                        <span class="hm-promo-img"><img src="assets/images/pradex-hero-electronics-optimized.webp" alt="Sensors" loading="lazy"></span>
+                        <span class="hm-promo-label">Sensors</span>
+                    </a>
+                    <a class="hm-promo-chip" href="products.html?search=Relay">
+                        <span class="hm-promo-img"><img src="assets/images/pradex-hero-electronics-optimized.webp" alt="Relay" loading="lazy"></span>
+                        <span class="hm-promo-label">Relay</span>
+                    </a>
+                    <a class="hm-promo-chip" href="products.html?search=Breadboard">
+                        <span class="hm-promo-img"><img src="assets/images/pradex-hero-electronics-optimized.webp" alt="Breadboard" loading="lazy"></span>
+                        <span class="hm-promo-label">Breadboard</span>
+                    </a>
+                    <a class="hm-promo-chip" href="products.html?search=Jumper">
+                        <span class="hm-promo-img"><img src="assets/images/pradex-hero-electronics-optimized.webp" alt="Wires" loading="lazy"></span>
+                        <span class="hm-promo-label">Wires</span>
+                    </a>
+                    <a class="hm-promo-chip" href="products.html?search=Motor">
+                        <span class="hm-promo-img"><img src="assets/images/pradex-hero-electronics-optimized.webp" alt="Motors" loading="lazy"></span>
+                        <span class="hm-promo-label">Motors</span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -639,6 +688,7 @@
     <script src="assets/js/config.js"></script>
     <script src="assets/js/api.js"></script>
     <script src="assets/js/cart.js"></script>
+    <script src="assets/js/wishlist.js"></script>
     <script src="assets/js/auth.js"></script>
     <script src="assets/js/utils.js"></script>
     <script src="assets/js/components.js"></script>
@@ -653,17 +703,20 @@
         };
 
         function categoryCardHTML(c) {
-            const icon = CAT_ICONS[c.name] || "📦";
-            const img = Utils.imageUrl(c.image_url, 400);
+            const name = c.name || "Category";
+            const img = (c.image_url && String(c.image_url).trim())
+                ? (typeof Utils !== "undefined" ? Utils.imageUrl(c.image_url, 400) : c.image_url)
+                : "";
+            const ph = typeof Utils !== "undefined" ? Utils.placeholderImage(name) : "";
             return `
-            <a href="products.html?category=${encodeURIComponent(c.name)}" class="hm-cat">
+            <a href="products.html?category=${encodeURIComponent(name)}" class="hm-cat">
                 <div class="hm-cat-img">
-                    ${img
-                        ? `<img src="${img}" alt="${c.name}" loading="lazy" onerror="this.parentNode.innerHTML='<span class=ic>${icon}</span>'">`
-                        : `<span class="ic">${icon}</span>`}
+                  ${img
+                    ? `<img src="${img}" alt="${name}" loading="lazy" onerror="this.onerror=null;this.src='${ph}'">`
+                    : `<img src="${ph}" alt="${name}" loading="lazy">`}
                 </div>
                 <div class="hm-cat-body">
-                    <h3>${c.name}</h3>
+                    <h3>${name}</h3>
                     <span class="hm-cat-arrow">→</span>
                 </div>
             </a>`;
@@ -697,7 +750,37 @@
             }
         }
 
-        loadHome();
+
+        async function fillPromoChipImages() {
+            try {
+                const res = await API.getProducts({});
+                const list = (res.success && res.data) ? res.data : [];
+                const keys = [
+                    { sel: "ESP32", match: /esp\s*32|esp32/i },
+                    { sel: "Sensors", match: /sensor/i },
+                    { sel: "Relay", match: /relay/i },
+                    { sel: "Breadboard", match: /breadboard/i },
+                    { sel: "Wires", match: /jumper|wire/i },
+                    { sel: "Motors", match: /motor|servo/i }
+                ];
+                const grid = document.getElementById("promoChipGrid");
+                if (!grid) return;
+                const chips = grid.querySelectorAll(".hm-promo-chip");
+                keys.forEach((k, i) => {
+                    const prod = list.find(p => k.match.test(String(p.name||"")) || k.match.test(String(p.category||"")));
+                    if (!prod || !prod.image_url || !chips[i]) return;
+                    const img = chips[i].querySelector("img");
+                    if (!img) return;
+                    const url = Utils.imageUrl(prod.image_url, 300);
+                    if (url) {
+                        img.src = url;
+                        img.alt = prod.name || k.sel;
+                    }
+                });
+            } catch (e) {}
+        }
+
+        loadHome().then(() => fillPromoChipImages());
     </script>
 </body>
 </html>

@@ -131,7 +131,7 @@
                         <h4>Payment</h4>
                         <p style="margin:0;font-size:0.9rem">${o.payment_method || "—"} · ${o.payment_status || "Pending"}</p>
                         <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
-                            ${wa ? `<a class="btn btn-sm btn-outline" target="_blank" href="https://wa.me/${wa}?text=${encodeURIComponent("Hi, I need help with order "+o.order_id)}">WhatsApp Support</a>` : ""}
+                            ${wa ? `<a class="btn btn-sm btn-outline" target="_blank" href="https://wa.me/${wa}?text=${encodeURIComponent((Utils.wa && Utils.wa.customerHelp) ? Utils.wa.customerHelp(o.order_id) : ("Hi, help with order "+o.order_id))}">WhatsApp Support</a>` : ""}
                             <a class="btn btn-sm btn-outline" href="account.html#orders">My Orders</a>
                         </div>
                     </div>

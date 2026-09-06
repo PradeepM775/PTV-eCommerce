@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="assets/images/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="assets/images/favicon-32.png" sizes="32x32">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wishlist – PRADEX</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div id="header"></div>
+    <div class="container" style="padding-top:2rem;padding-bottom:3rem">
+        <h1 style="margin:0 0 0.35rem;font-size:1.5rem">My Wishlist</h1>
+        <p style="color:var(--text-muted);margin:0 0 1.5rem" id="wishCount">Saved products</p>
+        <div id="wishList"></div>
+    </div>
+    <div id="footer"></div>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/wishlist.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script>
+        document.getElementById("header").innerHTML = renderHeader();
+        document.getElementById("footer").innerHTML = renderFooter();
+        Cart.updateBadge();
+        Wishlist.updateBadge();
+
+        function renderWish() {
+            const list = Wishlist.all();
+            document.getElementById("wishCount").textContent = list.length ? list.length + " saved product" + (list.length > 1 ? "s" : "") : "No saved products yet";
+            const el = document.getElementById("wishList");
+            if (!list.length) {
+                el.innerHTML = `<div class="empty-state"><div class="icon">♡</div><h2>Wishlist is empty</h2>
+                    <p>Tap ♡ on a product to save it here.</p>
+                    <a href="products.html" class="btn btn-primary">Browse products</a></div>`;
+                return;
+            }
+            el.innerHTML = `<div class="product-grid">${list.map(p => {
+                const img = Utils.imageUrl(p.image_url, 400) || Utils.placeholderImage(p.name);
+                return `<div class="product-card">
+                    <a href="product.html?id=${encodeURIComponent(p.product_id)}">
+                        <div class="product-img-wrap"><img src="${img}" alt="${p.name}" loading="lazy" onerror="this.src='${Utils.placeholderImage(p.name)}'"></div>
+                    </a>
+                    <div class="product-info">
+                        <h3><a href="product.html?id=${encodeURIComponent(p.product_id)}">${p.name}</a></h3>
+                        <div class="product-price"><span class="price-current">${Utils.formatPrice(p.selling_price)}</span></div>
+                        <div style="display:flex;gap:0.4rem;margin-top:0.65rem;flex-wrap:wrap">
+                            <button class="btn btn-primary btn-sm" onclick='addWishToCart(${JSON.stringify(p.product_id)})'>Add to cart</button>
+                            <button class="btn btn-outline btn-sm" onclick='removeWish(${JSON.stringify(p.product_id)})'>Remove</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join("")}</div>`;
+        }
+
+        function removeWish(id) {
+            Wishlist.remove(id);
+            Utils.toast("Removed", "info");
+            renderWish();
+        }
+
+        async function addWishToCart(id) {
+            try {
+                const res = await API.getProductById(id);
+                if (res.success && res.data) {
+                    const r = Cart.add(res.data, 1);
+                    Utils.toast(r.success ? "Added to cart" : (r.message || "Failed"), r.success ? "success" : "error");
+                    Cart.updateBadge();
+                } else Utils.toast("Product not available", "error");
+            } catch (e) { Utils.toast("Could not add", "error"); }
+        }
+
+        renderWish();
+        window.addEventListener("wishlistUpdated", renderWish);
+    </script>
+</body>
+</html>

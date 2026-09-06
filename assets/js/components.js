@@ -34,8 +34,12 @@ function renderHeader(activePage = "") {
                 <a href="contact.html" class="${page === 'contact' ? 'active' : ''}">Contact</a>
             </nav>
             <div class="header-actions">
+                <a href="wishlist.html" class="icon-btn" aria-label="Wishlist" title="Wishlist">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-4.35-9.3-8.2C.7 9.7 2.1 5.8 5.6 5.2c1.8-.3 3.5.5 4.4 1.9.9-1.4 2.6-2.2 4.4-1.9 3.5.6 4.9 4.5 2.9 7.6C18.5 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+                    <span class="cart-count wishlist-count" style="display:none">0</span>
+                </a>
                 <button type="button" class="icon-btn" aria-label="Search" onclick="toggleSearch()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
-                <a href="${user ? 'account.html' : 'login.html'}" class="icon-btn header-account-btn" aria-label="Account" title="${user ? (user.name || 'Account') : 'Login'}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></a>
+                ${user ? `<a href="account.html" class="icon-btn header-account-btn header-avatar-btn" aria-label="Account" title="${user.name || 'Account'}">${user.avatar ? `<img src="${user.avatar}" alt="" class="header-avatar-img">` : `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>`}</a>` : `<button type="button" class="icon-btn header-account-btn" aria-label="Login" title="Login" onclick="openAuthModal('login')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></button>`}
                 <a href="cart.html" class="icon-btn" aria-label="Cart">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H6M10 20h.01M18 20h.01"/></svg>
                     <span class="cart-count">0</span>
@@ -65,7 +69,9 @@ function renderHeader(activePage = "") {
             <a href="track-order.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M20 10c0 5.2-8 11-8 11S4 15.2 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>Track Order</span></a>
             <a href="about.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg></span><span>About</span></a>
             <a href="contact.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M6.5 3.5 9 8 6.8 9.8c1.4 3 3.8 5.4 6.8 6.8l1.9-2.2 4.4 2.6c-.6 2.4-2.8 4-5.3 3.5A14.5 14.5 0 0 1 3.1 9c-.5-2.5 1.1-4.8 3.4-5.5Z"/></svg></span><span>Contact</span></a>
-            <a href="${user ? 'account.html' : 'login.html'}" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span>${user ? "My Account" : "Login / Signup"}</span></a>
+            ${user
+              ? `<a href="account.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span>My Account</span></a>`
+              : `<a href="javascript:void(0)" onclick="closeMobileNav();openAuthModal('login')"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span>Login / Signup</span></a>`}
             <a href="cart.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H6M10 20h.01M18 20h.01"/></svg></span><span>Cart</span></a>
             <a href="https://wa.me/${(CONFIG.WHATSAPP || '').replace(/\\D/g, '')}" target="_blank" rel="noopener" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20l1.2-4.6a8.5 8.5 0 1 1 16.3-3.9Z"/><path d="M8.5 8.5c.8 3 2 4.2 5 5"/></svg></span><span>WhatsApp Support</span></a>
         </div>
@@ -87,7 +93,9 @@ function renderHeader(activePage = "") {
         <a href="products.html" class="${page === 'products' || page === 'categories' ? 'active' : ''}"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7.5 8-4.5 8 4.5-8 4.5zM4 7.5V17l8 4.5V12M20 7.5V17l-8 4.5"/></svg></span><span>Shop</span></a>
         <a href="cart.html" class="bn-cart ${page === 'cart' ? 'active' : ''}"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H6M10 20h.01M18 20h.01"/></svg></span><span>Cart</span><span class="bn-cart-count cart-count">0</span></a>
         <a href="track-order.html" class="${page === 'track' ? 'active' : ''}"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5.2-8 11-8 11S4 15.2 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>Track</span></a>
-        <a href="${user ? 'account.html' : 'login.html'}" class="${page === 'account' ? 'active' : ''}"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span>${user ? "Account" : "Login"}</span></a>
+        ${user
+          ? `<a href="account.html" class="${page === 'account' ? 'active' : ''}"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span>Account</span></a>`
+          : `<a href="javascript:void(0)" class="${page === 'account' ? 'active' : ''}" onclick="openAuthModal('login')"><span class="bn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span>Login</span></a>`}
     </nav>`;
 }
 
@@ -226,6 +234,7 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
         closeMobileNav();
         closeSearch();
+        if (typeof closeAuthModal === "function") closeAuthModal();
     }
 });
 
@@ -240,6 +249,8 @@ function productCardHTML(p) {
             <div class="product-img-wrap">
                 <img src="${img}" alt="${p.name}" loading="lazy" width="240" height="240"
                      onerror="this.onerror=null;this.src='${ph}'">
+                <button type="button" class="wish-btn-card ${typeof Wishlist !== "undefined" && Wishlist.has(p.product_id) ? "on" : ""}" title="Wishlist"
+                    onclick="event.preventDefault();event.stopPropagation();typeof Wishlist!=='undefined'&&(function(pr){const r=Wishlist.toggle(pr);if(typeof Utils!=='undefined')Utils.toast(r.message,r.added?'success':'info');const b=event.currentTarget;b.classList.toggle('on',r.added);})({product_id:'${String(p.product_id).replace(/'/g,"")}'.toString(),name:${JSON.stringify(p.name||"")},selling_price:${Number(p.selling_price)||0},image_url:${JSON.stringify(p.image_url||"")},category:${JSON.stringify(p.category||"")},stock:${Number(p.stock)||0}})">♡</button>
                 <div class="product-badges">
                     ${disc > 0 ? `<span class="badge badge-sale">${disc}% OFF</span>` : ""}
                     ${p.new_arrival ? `<span class="badge badge-new">New</span>` : ""}
@@ -275,3 +286,236 @@ async function addToCart(productId) {
     const result = Cart.add(res.data, 1);
     Utils.toast(result.message, result.success ? "success" : "error");
 }
+
+
+/* ========== Auth Login / Signup Modal ========== */
+const AUTH_SKIP_PAGES = ["login.html", "signup.html", "verify-otp.html"];
+
+function authModalHTML() {
+    return `
+    <div class="auth-modal-overlay" id="authModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <div class="auth-modal" role="document">
+        <button type="button" class="auth-modal-close" onclick="closeAuthModal()" aria-label="Close">&times;</button>
+        <div class="auth-modal-brand">
+          <img src="assets/images/pradex-logo-optimized.webp" alt="PRADEX" width="48" height="48" onerror="this.style.display='none'">
+          <div>
+            <strong>PRADEX</strong>
+            <span>Build. Experiment. Innovate.</span>
+          </div>
+        </div>
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-tab="login" onclick="authSwitchTab('login')">Login</button>
+          <button type="button" class="auth-tab" data-tab="signup" onclick="authSwitchTab('signup')">Create Account</button>
+        </div>
+        <div id="authStepEmail">
+          <div class="auth-pane" id="authPaneLogin">
+            <h2 id="authModalTitle">Welcome back</h2>
+            <p class="auth-sub">Login with your email. We will send a one-time OTP.</p>
+            <form id="authLoginForm" onsubmit="return authSubmitLogin(event)">
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" class="form-control" required placeholder="you@email.com" autocomplete="email">
+              </div>
+              <button type="submit" class="btn btn-primary btn-block" id="authLoginBtn">Send OTP</button>
+            </form>
+          </div>
+          <div class="auth-pane" id="authPaneSignup" hidden>
+            <h2>Create your account</h2>
+            <p class="auth-sub">New to PRADEX? Create an account to track orders and checkout faster.</p>
+            <form id="authSignupForm" onsubmit="return authSubmitSignup(event)">
+              <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="name" class="form-control" required placeholder="Your name" autocomplete="name">
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" class="form-control" required placeholder="you@email.com" autocomplete="email">
+              </div>
+              <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" name="phone" class="form-control" pattern="[0-9]{10}" placeholder="10-digit mobile" autocomplete="tel">
+              </div>
+              <button type="submit" class="btn btn-primary btn-block" id="authSignupBtn">Create Account &amp; Send OTP</button>
+            </form>
+          </div>
+        </div>
+        <div id="authStepOtp" hidden>
+          <h2>Enter OTP</h2>
+          <p class="auth-sub">We sent a 6-digit code to <strong id="authOtpEmail"></strong></p>
+          <form id="authOtpForm" onsubmit="return authSubmitOtp(event)">
+            <div class="form-group">
+              <label>OTP Code</label>
+              <input type="text" name="otp" class="form-control auth-otp-input" required maxlength="6" pattern="[0-9]{4,6}" placeholder="••••••" inputmode="numeric" autocomplete="one-time-code">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="authOtpBtn">Verify &amp; Continue</button>
+            <button type="button" class="btn btn-outline btn-block" style="margin-top:0.5rem" onclick="authBackToEmail()">Change email</button>
+          </form>
+        </div>
+        <p class="auth-foot">By continuing you agree to our <a href="terms.html">Terms</a> &amp; <a href="privacy-policy.html">Privacy</a>.</p>
+      </div>
+    </div>`;
+}
+
+window._authContext = { mode: "login", email: "", name: "", phone: "" };
+
+function ensureAuthModal() {
+    if (document.getElementById("authModal")) return;
+    document.body.insertAdjacentHTML("beforeend", authModalHTML());
+    document.getElementById("authModal")?.addEventListener("click", (e) => {
+        if (e.target.id === "authModal") closeAuthModal();
+    });
+}
+
+function openAuthModal(tab) {
+    if (typeof Auth !== "undefined" && Auth.isLoggedIn()) {
+        location.href = "account.html";
+        return;
+    }
+    ensureAuthModal();
+    const modal = document.getElementById("authModal");
+    if (!modal) return;
+    authSwitchTab(tab === "signup" ? "signup" : "login");
+    document.getElementById("authStepEmail").hidden = false;
+    document.getElementById("authStepOtp").hidden = true;
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("auth-modal-open");
+    setTimeout(() => {
+        const pane = tab === "signup"
+            ? document.querySelector("#authSignupForm input[name=name]")
+            : document.querySelector("#authLoginForm input[name=email]");
+        pane?.focus();
+    }, 50);
+}
+
+function closeAuthModal() {
+    const modal = document.getElementById("authModal");
+    if (!modal) return;
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("auth-modal-open");
+}
+
+function authSwitchTab(tab) {
+    window._authContext.mode = tab === "signup" ? "signup" : "login";
+    document.querySelectorAll(".auth-tab").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === window._authContext.mode);
+    });
+    const loginPane = document.getElementById("authPaneLogin");
+    const signupPane = document.getElementById("authPaneSignup");
+    if (loginPane) loginPane.hidden = window._authContext.mode !== "login";
+    if (signupPane) signupPane.hidden = window._authContext.mode !== "signup";
+}
+
+function authBackToEmail() {
+    document.getElementById("authStepEmail").hidden = false;
+    document.getElementById("authStepOtp").hidden = true;
+}
+
+async function authSubmitLogin(e) {
+    e.preventDefault();
+    const email = e.target.email.value.trim();
+    const btn = document.getElementById("authLoginBtn");
+    btn.disabled = true; btn.textContent = "Sending OTP...";
+    try {
+        const res = await Auth.requestOTP(email);
+        if (res.success) {
+            window._authContext = { mode: "login", email, name: "", phone: "" };
+            sessionStorage.setItem("ptv_otp_email", email);
+            document.getElementById("authOtpEmail").textContent = email;
+            document.getElementById("authStepEmail").hidden = true;
+            document.getElementById("authStepOtp").hidden = false;
+            if (typeof Utils !== "undefined") Utils.toast(res.message || "OTP sent", "success");
+            document.querySelector("#authOtpForm input[name=otp]")?.focus();
+        } else if (typeof Utils !== "undefined") {
+            Utils.toast(res.message || "Failed to send OTP", "error");
+        }
+    } catch (err) {
+        if (typeof Utils !== "undefined") Utils.toast("Network error. Try again.", "error");
+    }
+    btn.disabled = false; btn.textContent = "Send OTP";
+    return false;
+}
+
+async function authSubmitSignup(e) {
+    e.preventDefault();
+    const name = e.target.name.value.trim();
+    const email = e.target.email.value.trim();
+    const phone = (e.target.phone.value || "").trim();
+    const btn = document.getElementById("authSignupBtn");
+    btn.disabled = true; btn.textContent = "Sending OTP...";
+    try {
+        const res = await Auth.requestOTP(email);
+        if (res.success) {
+            window._authContext = { mode: "signup", email, name, phone };
+            sessionStorage.setItem("ptv_otp_email", email);
+            sessionStorage.setItem("ptv_signup_name", name);
+            sessionStorage.setItem("ptv_signup_phone", phone);
+            document.getElementById("authOtpEmail").textContent = email;
+            document.getElementById("authStepEmail").hidden = true;
+            document.getElementById("authStepOtp").hidden = false;
+            if (typeof Utils !== "undefined") Utils.toast(res.message || "OTP sent", "success");
+            document.querySelector("#authOtpForm input[name=otp]")?.focus();
+        } else if (typeof Utils !== "undefined") {
+            Utils.toast(res.message || "Failed to send OTP", "error");
+        }
+    } catch (err) {
+        if (typeof Utils !== "undefined") Utils.toast("Network error. Try again.", "error");
+    }
+    btn.disabled = false; btn.textContent = "Create Account & Send OTP";
+    return false;
+}
+
+async function authSubmitOtp(e) {
+    e.preventDefault();
+    const otp = e.target.otp.value.trim();
+    const ctx = window._authContext || {};
+    const email = ctx.email || sessionStorage.getItem("ptv_otp_email") || "";
+    const btn = document.getElementById("authOtpBtn");
+    btn.disabled = true; btn.textContent = "Verifying...";
+    try {
+        const res = await Auth.verifyOTP(email, otp, {
+            name: ctx.name || sessionStorage.getItem("ptv_signup_name") || "",
+            phone: ctx.phone || sessionStorage.getItem("ptv_signup_phone") || ""
+        });
+        if (res.success) {
+            sessionStorage.removeItem("ptv_otp_email");
+            sessionStorage.removeItem("ptv_signup_name");
+            sessionStorage.removeItem("ptv_signup_phone");
+            sessionStorage.setItem("ptv_login_prompt_shown", "1");
+            if (typeof Utils !== "undefined") Utils.toast("Welcome! Login successful", "success");
+            closeAuthModal();
+            const header = document.getElementById("header");
+            if (header && typeof renderHeader === "function") {
+                const page = header.getAttribute("data-page") || "";
+                header.innerHTML = renderHeader(page);
+                if (typeof Cart !== "undefined") Cart.updateBadge();
+                if (typeof mountMobileNav === "function") mountMobileNav();
+            }
+            if (ctx.mode === "signup") {
+                setTimeout(() => { location.href = "account.html"; }, 400);
+            }
+        } else if (typeof Utils !== "undefined") {
+            Utils.toast(res.message || "Invalid OTP", "error");
+        }
+    } catch (err) {
+        if (typeof Utils !== "undefined") Utils.toast("Verification failed", "error");
+    }
+    btn.disabled = false; btn.textContent = "Verify & Continue";
+    return false;
+}
+
+function maybeShowLoginPrompt() {
+    try {
+        if (typeof Auth === "undefined") return;
+        if (Auth.isLoggedIn()) return;
+        const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+        if (AUTH_SKIP_PAGES.includes(page)) return;
+        if (sessionStorage.getItem("ptv_login_prompt_shown") === "1") return;
+        sessionStorage.setItem("ptv_login_prompt_shown", "1");
+        setTimeout(() => openAuthModal("login"), 600);
+    } catch (e) {}
+}
+
+document.addEventListener("DOMContentLoaded", maybeShowLoginPrompt);
+if (document.readyState !== "loading") setTimeout(maybeShowLoginPrompt, 0);

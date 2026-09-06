@@ -17,6 +17,35 @@
         <div id="productDetail">
             <div class="loader-wrap"><div class="spinner"></div><p>Loading product...</p></div>
         </div>
+        <section id="reviewsSection" class="pd-section" style="display:none;margin-top:2.5rem">
+            <h2 style="font-size:1.15rem;margin:0 0 1rem">Customer Reviews</h2>
+            <div id="reviewsSummary"></div>
+            <div id="reviewsList" style="margin:1rem 0 1.5rem"></div>
+            <div class="pd-review-form" id="reviewFormBox">
+                <h3 style="font-size:1rem;margin:0 0 0.75rem">Write a review</h3>
+                <form id="reviewForm">
+                    <div class="form-group"><label>Your name</label><input class="form-control" name="name" required maxlength="40" placeholder="Name"></div>
+                    <div class="form-group"><label>Rating</label>
+                        <select class="form-control" name="rating" required>
+                            <option value="5">5 – Excellent</option>
+                            <option value="4">4 – Good</option>
+                            <option value="3">3 – Average</option>
+                            <option value="2">2 – Poor</option>
+                            <option value="1">1 – Bad</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Review</label><textarea class="form-control" name="text" rows="3" maxlength="500" placeholder="How was this product?"></textarea></div>
+                    <button type="submit" class="btn btn-primary">Submit review</button>
+                </form>
+            </div>
+        </section>
+        <section id="relatedSection" class="pd-section" style="display:none;margin-top:2.5rem">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;gap:0.75rem;flex-wrap:wrap">
+                <h2 style="font-size:1.15rem;margin:0">Related products</h2>
+                <a href="products.html" class="btn btn-outline btn-sm" id="relatedViewAll">View category</a>
+            </div>
+            <div class="product-grid" id="relatedGrid"></div>
+        </section>
     </div>
 
     <div id="footer"></div>
@@ -26,6 +55,8 @@
     <script src="assets/js/cart.js"></script>
     <script src="assets/js/auth.js"></script>
     <script src="assets/js/utils.js"></script>
+    <script src="assets/js/wishlist.js"></script>
+    <script src="assets/js/reviews.js"></script>
     <script src="assets/js/components.js"></script>
     <script>
         document.getElementById("header").innerHTML = renderHeader("products");
@@ -48,6 +79,8 @@
             product = res.data;
             document.title = product.name + " – PRADEX";
             render();
+            loadReviews();
+            loadRelated();
         }
 
         function render() {
@@ -87,6 +120,7 @@
                     </div>
                     
                     <div class="detail-actions">
+                        <button type="button" class="btn btn-outline" id="wishBtn" onclick="toggleWish()">${Wishlist.has(p.product_id) ? "♥ Wishlisted" : "♡ Wishlist"}</button>
                         <button class="btn btn-primary" onclick="doAddToCart()" ${p.stock <= 0 ? "disabled" : ""}>Add to Cart</button>
                         <button class="btn btn-accent" onclick="doBuyNow()" ${p.stock <= 0 ? "disabled" : ""}>Buy Now</button>
                     </div>
@@ -143,6 +177,86 @@
             doAddToCart();
             window.location.href = "checkout.html";
         }
+
+
+        function toggleWish() {
+            if (!product) return;
+            const r = Wishlist.toggle(product);
+            Utils.toast(r.message, r.added ? "success" : "info");
+            const btn = document.getElementById("wishBtn");
+            if (btn) btn.textContent = Wishlist.has(product.product_id) ? "♥ Wishlisted" : "♡ Wishlist";
+        }
+
+        function loadReviews() {
+            if (!product) return;
+            const sec = document.getElementById("reviewsSection");
+            if (sec) sec.style.display = "block";
+            const sum = Reviews.summary(product.product_id);
+            const sumEl = document.getElementById("reviewsSummary");
+            if (sumEl) {
+                sumEl.innerHTML = sum.count
+                    ? `<div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">${Reviews.starsHTML(sum.avg, "1.25rem")} <strong>${sum.avg}</strong> <span style="color:var(--text-muted)">(${sum.count} review${sum.count>1?"s":""})</span></div>`
+                    : `<p style="color:var(--text-muted);margin:0">No reviews yet — be the first!</p>`;
+            }
+            const list = Reviews.forProduct(product.product_id);
+            const listEl = document.getElementById("reviewsList");
+            if (listEl) {
+                listEl.innerHTML = list.length ? list.map(r => `
+                    <div class="rev-card" style="padding:0.85rem 0;border-bottom:1px solid var(--border)">
+                        <div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap">
+                            <strong>${r.name || "Customer"}</strong>
+                            ${Reviews.starsHTML(r.rating, "0.95rem")}
+                        </div>
+                        ${r.text ? `<p style="margin:0.35rem 0 0;color:var(--text-muted);font-size:0.9rem">${r.text}</p>` : ""}
+                        <div style="font-size:0.75rem;color:var(--text-dim);margin-top:0.25rem">${r.created_at ? new Date(r.created_at).toLocaleDateString() : ""}</div>
+                    </div>`).join("") : "";
+            }
+            // prefill name if logged in
+            const user = Auth.getUser && Auth.getUser();
+            const nameInput = document.querySelector("#reviewForm input[name=name]");
+            if (user && nameInput && !nameInput.value) nameInput.value = user.name || "";
+        }
+
+        async function loadRelated() {
+            if (!product) return;
+            try {
+                const res = await API.getProducts({ category: product.category || "" });
+                let list = (res.success && res.data) ? res.data : [];
+                list = list.filter(x => String(x.product_id) !== String(product.product_id));
+                if (list.length < 2) {
+                    const all = await API.getProducts({});
+                    const extra = ((all.success && all.data) || []).filter(x => String(x.product_id) !== String(product.product_id));
+                    const ids = new Set(list.map(x => x.product_id));
+                    extra.forEach(x => { if (!ids.has(x.product_id)) list.push(x); });
+                }
+                list = list.slice(0, 4);
+                const sec = document.getElementById("relatedSection");
+                const grid = document.getElementById("relatedGrid");
+                const link = document.getElementById("relatedViewAll");
+                if (!list.length) { if (sec) sec.style.display = "none"; return; }
+                if (sec) sec.style.display = "block";
+                if (link && product.category) {
+                    link.href = "products.html?category=" + encodeURIComponent(product.category);
+                }
+                if (grid) grid.innerHTML = list.map(productCardHTML).join("");
+            } catch (e) {}
+        }
+
+        document.getElementById("reviewForm")?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (!product) return;
+            const fd = new FormData(e.target);
+            const res = Reviews.add(product.product_id, {
+                name: fd.get("name"),
+                rating: fd.get("rating"),
+                text: fd.get("text")
+            });
+            if (res.success) {
+                Utils.toast("Thanks for your review!", "success");
+                e.target.reset();
+                loadReviews();
+            } else Utils.toast(res.message || "Failed", "error");
+        });
 
         load();
     </script>
