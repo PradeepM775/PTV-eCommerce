@@ -9,6 +9,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cart – PRADEX</title>
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/storefront.css">
+    <script src="assets/js/ambient.js" defer></script>
 </head>
 <body>
     <div id="header"></div>
@@ -63,11 +65,13 @@
                         <div class="cart-item-info">
                             <h3><a href="product.html?id=${encodeURIComponent(i.product_id)}">${i.name}</a></h3>
                             <div class="price-current">${Utils.formatPrice(i.selling_price)}</div>
-                            <div class="qty-control">
-                                <button type="button" aria-label="Decrease" onclick="updateQty('${i.product_id}', ${i.quantity - 1})">−</button>
-                                <span>${i.quantity}</span>
-                                <button type="button" aria-label="Increase" onclick="updateQty('${i.product_id}', ${i.quantity + 1})">+</button>
-                                <button type="button" class="btn btn-sm" style="margin-left:0.5rem;background:transparent;color:var(--danger);border:1px solid var(--danger)" onclick="removeItem('${i.product_id}')">Remove</button>
+                            <div class="cart-item-actions">
+                                <div class="qty-control">
+                                    <button type="button" aria-label="Decrease" onclick="updateQty('${i.product_id}', ${i.quantity - 1})">−</button>
+                                    <span>${i.quantity}</span>
+                                    <button type="button" aria-label="Increase" onclick="updateQty('${i.product_id}', ${i.quantity + 1})">+</button>
+                                </div>
+                                <button type="button" class="cart-remove-btn" onclick="removeItem('${i.product_id}')">Remove</button>
                             </div>
                         </div>
                         <div style="font-weight:700;white-space:nowrap">${Utils.formatPrice(i.selling_price * i.quantity)}</div>

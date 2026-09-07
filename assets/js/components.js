@@ -519,3 +519,117 @@ function maybeShowLoginPrompt() {
 
 document.addEventListener("DOMContentLoaded", maybeShowLoginPrompt);
 if (document.readyState !== "loading") setTimeout(maybeShowLoginPrompt, 0);
+
+
+/* ========== Store availability (unavailable mode) ========== */
+window._storeStatus = { store_open: true };
+
+function storeStatusBannerHTML(s) {
+    const title = s.unavailable_title || "Currently unavailable";
+    const until = s.unavailable_until ? ` · Until ${s.unavailable_until}` : "";
+    return `<div class="store-closed-banner" id="storeClosedBanner" role="status">
+      <strong>${title}</strong>
+      <span>${until}</span>
+      <button type="button" class="store-closed-info" onclick="openStoreClosedModal()">Details</button>
+    </div>`;
+}
+
+function storeStatusModalHTML(s) {
+    const title = s.unavailable_title || "Currently unavailable";
+    const msg = s.unavailable_message || "We are not accepting new orders right now.";
+    const until = s.unavailable_until ? `<p class="scm-until">Until: <strong>${s.unavailable_until}</strong></p>` : "";
+    const wa = (typeof CONFIG !== "undefined" && CONFIG.WHATSAPP) ? String(CONFIG.WHATSAPP).replace(/\D/g, "") : "";
+    return `<div class="store-closed-overlay" id="storeClosedModal" aria-hidden="true">
+      <div class="store-closed-modal" role="dialog" aria-modal="true">
+        <button type="button" class="scm-close" onclick="closeStoreClosedModal()" aria-label="Close">&times;</button>
+        <div class="scm-icon">⚠️</div>
+        <h2>${title}</h2>
+        <p class="scm-msg">${msg}</p>
+        ${until}
+        <div class="scm-actions">
+          <a class="btn btn-outline" href="track-order.html">Track order</a>
+          ${wa ? `<a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/${wa}">WhatsApp</a>` : ""}
+        </div>
+        <button type="button" class="btn btn-outline btn-block" style="margin-top:0.6rem" onclick="closeStoreClosedModal()">Continue browsing</button>
+      </div>
+    </div>`;
+}
+
+function openStoreClosedModal() {
+    ensureStoreClosedUI();
+    const m = document.getElementById("storeClosedModal");
+    if (!m) return;
+    m.classList.add("open");
+    m.setAttribute("aria-hidden", "false");
+}
+
+function closeStoreClosedModal() {
+    const m = document.getElementById("storeClosedModal");
+    if (!m) return;
+    m.classList.remove("open");
+    m.setAttribute("aria-hidden", "true");
+    try { sessionStorage.setItem("ptv_closed_modal_seen", "1"); } catch (e) {}
+}
+
+function ensureStoreClosedUI() {
+    const s = window._storeStatus || {};
+    if (!document.getElementById("storeClosedBanner")) {
+        document.body.insertAdjacentHTML("afterbegin", storeStatusBannerHTML(s));
+    }
+    if (!document.getElementById("storeClosedModal")) {
+        document.body.insertAdjacentHTML("beforeend", storeStatusModalHTML(s));
+        document.getElementById("storeClosedModal")?.addEventListener("click", (e) => {
+            if (e.target.id === "storeClosedModal") closeStoreClosedModal();
+        });
+    }
+}
+
+function applyStoreAvailability(s) {
+    window._storeStatus = s || { store_open: true };
+    const closed = s && s.store_open === false;
+    document.body.classList.toggle("store-unavailable", !!closed);
+    if (!closed) {
+        document.getElementById("storeClosedBanner")?.remove();
+        document.getElementById("storeClosedModal")?.remove();
+        return;
+    }
+    ensureStoreClosedUI();
+    // Update texts if already in DOM
+    const banner = document.getElementById("storeClosedBanner");
+    if (banner) {
+        banner.outerHTML = storeStatusBannerHTML(s);
+    }
+    const modal = document.getElementById("storeClosedModal");
+    if (modal) {
+        const open = modal.classList.contains("open");
+        modal.outerHTML = storeStatusModalHTML(s);
+        if (open) document.getElementById("storeClosedModal")?.classList.add("open");
+    }
+    // Popup once per session
+    try {
+        if (sessionStorage.getItem("ptv_closed_modal_seen") !== "1") {
+            setTimeout(() => openStoreClosedModal(), 500);
+        }
+    } catch (e) {}
+}
+
+async function initStoreAvailability() {
+    try {
+        if (typeof API === "undefined" || !API.getPublicConfig) return;
+        const res = await API.getPublicConfig();
+        if (res && res.success && res.data) applyStoreAvailability(res.data);
+    } catch (e) {
+        try {
+            const s = API.getStoreSettings && API.getStoreSettings();
+            if (s) applyStoreAvailability({
+                store_open: s.store_open !== false,
+                unavailable_title: s.unavailable_title,
+                unavailable_message: s.unavailable_message,
+                unavailable_until: s.unavailable_until
+            });
+        } catch (e2) {}
+    }
+}
+
+document.addEventListener("DOMContentLoaded", initStoreAvailability);
+if (document.readyState !== "loading") setTimeout(initStoreAvailability, 0);

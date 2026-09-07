@@ -18,6 +18,8 @@
       .upi-box img{max-width:180px;border-radius:8px;background:#fff;padding:8px}
       .upi-id-copy{font-family:monospace;font-size:1rem;margin:0.5rem 0;word-break:break-all}
     </style>
+    <link rel="stylesheet" href="assets/css/storefront.css">
+    <script src="assets/js/ambient.js" defer></script>
 </head>
 <body>
     <div id="header"></div>
@@ -269,7 +271,23 @@
             Utils.toast("Coupon applied", "success");
         }
 
+        async function ensureStoreOpen() {
+            try {
+                const res = await API.getPublicConfig();
+                if (res && res.success && res.data && res.data.store_open === false) {
+                    const t = res.data.unavailable_title || "Currently unavailable";
+                    const m = res.data.unavailable_message || "We are not accepting orders right now.";
+                    Utils.toast(t + " — " + m, "error");
+                    if (typeof openStoreClosedModal === "function") openStoreClosedModal();
+                    return false;
+                }
+            } catch (e) {}
+            return true;
+        }
+
         async function placeOrder(e) {
+            if (!(await ensureStoreOpen())) return;
+
             e.preventDefault();
             const form = e.target;
             const fd = new FormData(form);
