@@ -3,52 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <link rel="icon" href="assets/images/favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" href="assets/images/favicon-32.png" sizes="32x32">
-    <link rel="apple-touch-icon" href="assets/images/favicon-180.png">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up – PRADEX</title>
+    <title>Create Account – PRADEX</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/storefront.css">
     <script src="assets/js/ambient.js" defer></script>
 </head>
 <body>
     <div id="header"></div>
-
     <div class="auth-page">
         <div class="auth-card">
             <h1>Create Account</h1>
-            <p class="subtitle">Join PRADEX</p>
-
+            <p class="subtitle">We'll verify your email with OTP, then you can login with password</p>
             <form id="signupForm">
                 <div class="form-group">
                     <label>Full Name</label>
-                    <input type="text" name="name" class="form-control" required>
+                    <input type="text" name="name" class="form-control" required placeholder="Your name" autocomplete="name">
                 </div>
                 <div class="form-group">
                     <label>Email</label>
-                    <input type="email" name="email" class="form-control" required>
+                    <input type="email" name="email" class="form-control" required placeholder="you@example.com" autocomplete="email">
                 </div>
                 <div class="form-group">
                     <label>Phone</label>
-                    <input type="tel" name="phone" class="form-control" pattern="[0-9]{10}" placeholder="10-digit mobile">
+                    <input type="tel" name="phone" class="form-control" pattern="[0-9]{10}" placeholder="10-digit mobile" autocomplete="tel">
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">Send OTP & Continue</button>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" class="form-control" required minlength="6" placeholder="Min 6 characters" autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" name="password2" class="form-control" required minlength="6" placeholder="Re-enter password" autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Send OTP &amp; Continue</button>
             </form>
-
-            <div class="auth-divider">or</div>
-            <button class="btn btn-outline btn-block" onclick="Utils.toast('Google Sign-In will be enabled after setup', 'info')">
-                Continue with Google
-            </button>
-
             <p style="text-align:center;margin-top:1.5rem;font-size:0.9rem;color:var(--text-muted)">
                 Already have an account? <a href="login.html">Login</a>
             </p>
         </div>
     </div>
-
     <div id="footer"></div>
-
     <script src="assets/js/config.js"></script>
     <script src="assets/js/api.js"></script>
     <script src="assets/js/cart.js"></script>
@@ -59,29 +54,48 @@
         document.getElementById("header").innerHTML = renderHeader();
         document.getElementById("footer").innerHTML = renderFooter();
         Cart.updateBadge();
+        if (Auth.isLoggedIn()) location.href = "account.html";
 
         document.getElementById("signupForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const fd = new FormData(e.target);
-            const email = fd.get("email").trim();
-            const name = fd.get("name").trim();
-            const phone = fd.get("phone") || "";
+            const name = String(fd.get("name") || "").trim();
+            const email = String(fd.get("email") || "").trim().toLowerCase();
+            const phone = String(fd.get("phone") || "").trim();
+            const password = String(fd.get("password") || "");
+            const password2 = String(fd.get("password2") || "");
+            if (password !== password2) {
+                Utils.toast("Passwords do not match", "error");
+                return;
+            }
+            if (password.length < 6) {
+                Utils.toast("Password must be at least 6 characters", "error");
+                return;
+            }
+            const btn = e.target.querySelector("button[type=submit]");
+            btn.disabled = true; btn.textContent = "Checking...";
 
-            const btn = e.target.querySelector("button");
-            btn.disabled = true;
+            const exists = await Auth.checkExists(email);
+            if (exists.success && exists.data && exists.data.exists) {
+                Utils.toast("Account already exists. Please login.", "error");
+                btn.disabled = false; btn.textContent = "Send OTP & Continue";
+                setTimeout(() => location.href = "login.html", 800);
+                return;
+            }
+
             btn.textContent = "Sending OTP...";
-
             const res = await Auth.requestOTP(email);
             if (res.success) {
                 sessionStorage.setItem("ptv_otp_email", email);
+                sessionStorage.setItem("ptv_otp_purpose", "signup");
                 sessionStorage.setItem("ptv_signup_name", name);
                 sessionStorage.setItem("ptv_signup_phone", phone);
-                Utils.toast(res.message + (res.data && res.data.demo_otp ? " → " + res.data.demo_otp : ""), "success");
-                window.location.href = "verify-otp.html";
+                sessionStorage.setItem("ptv_signup_password", password);
+                Utils.toast(res.message || "OTP sent", "success");
+                location.href = "verify-otp.html";
             } else {
-                Utils.toast(res.message, "error");
-                btn.disabled = false;
-                btn.textContent = "Send OTP & Continue";
+                Utils.toast(res.message || "Failed to send OTP", "error");
+                btn.disabled = false; btn.textContent = "Send OTP & Continue";
             }
         });
     </script>

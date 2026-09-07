@@ -316,7 +316,12 @@ function authModalHTML() {
                 <label>Email</label>
                 <input type="email" name="email" class="form-control" required placeholder="you@email.com" autocomplete="email">
               </div>
-              <button type="submit" class="btn btn-primary btn-block" id="authLoginBtn">Send OTP</button>
+              <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" class="form-control" required placeholder="Password" autocomplete="current-password" minlength="6">
+              </div>
+              <p style="text-align:right;margin:-0.25rem 0 0.75rem"><a href="forgot-password.html" style="font-size:0.8rem">Forgot password?</a></p>
+              <button type="submit" class="btn btn-primary btn-block" id="authLoginBtn">Login</button>
             </form>
           </div>
           <div class="auth-pane" id="authPaneSignup" hidden>
@@ -334,6 +339,10 @@ function authModalHTML() {
               <div class="form-group">
                 <label>Phone</label>
                 <input type="tel" name="phone" class="form-control" pattern="[0-9]{10}" placeholder="10-digit mobile" autocomplete="tel">
+              </div>
+              <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" class="form-control" required minlength="6" placeholder="Min 6 characters" autocomplete="new-password">
               </div>
               <button type="submit" class="btn btn-primary btn-block" id="authSignupBtn">Create Account &amp; Send OTP</button>
             </form>
@@ -415,25 +424,28 @@ function authBackToEmail() {
 async function authSubmitLogin(e) {
     e.preventDefault();
     const email = e.target.email.value.trim();
+    const password = e.target.password.value;
     const btn = document.getElementById("authLoginBtn");
-    btn.disabled = true; btn.textContent = "Sending OTP...";
+    btn.disabled = true; btn.textContent = "Logging in...";
     try {
-        const res = await Auth.requestOTP(email);
+        const res = await Auth.loginWithPassword(email, password);
         if (res.success) {
-            window._authContext = { mode: "login", email, name: "", phone: "" };
-            sessionStorage.setItem("ptv_otp_email", email);
-            document.getElementById("authOtpEmail").textContent = email;
-            document.getElementById("authStepEmail").hidden = true;
-            document.getElementById("authStepOtp").hidden = false;
-            if (typeof Utils !== "undefined") Utils.toast(res.message || "OTP sent", "success");
-            document.querySelector("#authOtpForm input[name=otp]")?.focus();
+            sessionStorage.setItem("ptv_login_prompt_shown", "1");
+            if (typeof Utils !== "undefined") Utils.toast("Welcome! Login successful", "success");
+            closeAuthModal();
+            const header = document.getElementById("header");
+            if (header && typeof renderHeader === "function") {
+                header.innerHTML = renderHeader(header.getAttribute("data-page") || "");
+                if (typeof Cart !== "undefined") Cart.updateBadge();
+                if (typeof mountMobileNav === "function") mountMobileNav();
+            }
         } else if (typeof Utils !== "undefined") {
-            Utils.toast(res.message || "Failed to send OTP", "error");
+            Utils.toast(res.message || "Login failed", "error");
         }
     } catch (err) {
-        if (typeof Utils !== "undefined") Utils.toast("Network error. Try again.", "error");
+        if (typeof Utils !== "undefined") Utils.toast("Network error", "error");
     }
-    btn.disabled = false; btn.textContent = "Send OTP";
+    btn.disabled = false; btn.textContent = "Login";
     return false;
 }
 
@@ -442,15 +454,31 @@ async function authSubmitSignup(e) {
     const name = e.target.name.value.trim();
     const email = e.target.email.value.trim();
     const phone = (e.target.phone.value || "").trim();
+    const password = (e.target.password && e.target.password.value) || "";
     const btn = document.getElementById("authSignupBtn");
-    btn.disabled = true; btn.textContent = "Sending OTP...";
+    btn.disabled = true; btn.textContent = "Checking...";
     try {
+        if (password.length < 6) {
+            if (typeof Utils !== "undefined") Utils.toast("Password min 6 characters", "error");
+            btn.disabled = false; btn.textContent = "Create Account & Send OTP";
+            return false;
+        }
+        const exists = await Auth.checkExists(email);
+        if (exists.success && exists.data && exists.data.exists) {
+            if (typeof Utils !== "undefined") Utils.toast("Account already exists. Please login.", "error");
+            authSwitchTab("login");
+            btn.disabled = false; btn.textContent = "Create Account & Send OTP";
+            return false;
+        }
+        btn.textContent = "Sending OTP...";
         const res = await Auth.requestOTP(email);
         if (res.success) {
-            window._authContext = { mode: "signup", email, name, phone };
+            window._authContext = { mode: "signup", email, name, phone, password };
             sessionStorage.setItem("ptv_otp_email", email);
+            sessionStorage.setItem("ptv_otp_purpose", "signup");
             sessionStorage.setItem("ptv_signup_name", name);
             sessionStorage.setItem("ptv_signup_phone", phone);
+            sessionStorage.setItem("ptv_signup_password", password);
             document.getElementById("authOtpEmail").textContent = email;
             document.getElementById("authStepEmail").hidden = true;
             document.getElementById("authStepOtp").hidden = false;
@@ -474,27 +502,21 @@ async function authSubmitOtp(e) {
     const btn = document.getElementById("authOtpBtn");
     btn.disabled = true; btn.textContent = "Verifying...";
     try {
-        const res = await Auth.verifyOTP(email, otp, {
+        const res = await Auth.completeSignup(email, otp, {
             name: ctx.name || sessionStorage.getItem("ptv_signup_name") || "",
-            phone: ctx.phone || sessionStorage.getItem("ptv_signup_phone") || ""
+            phone: ctx.phone || sessionStorage.getItem("ptv_signup_phone") || "",
+            password: ctx.password || sessionStorage.getItem("ptv_signup_password") || ""
         });
         if (res.success) {
             sessionStorage.removeItem("ptv_otp_email");
+            sessionStorage.removeItem("ptv_otp_purpose");
             sessionStorage.removeItem("ptv_signup_name");
             sessionStorage.removeItem("ptv_signup_phone");
+            sessionStorage.removeItem("ptv_signup_password");
             sessionStorage.setItem("ptv_login_prompt_shown", "1");
-            if (typeof Utils !== "undefined") Utils.toast("Welcome! Login successful", "success");
+            if (typeof Utils !== "undefined") Utils.toast("Account created!", "success");
             closeAuthModal();
-            const header = document.getElementById("header");
-            if (header && typeof renderHeader === "function") {
-                const page = header.getAttribute("data-page") || "";
-                header.innerHTML = renderHeader(page);
-                if (typeof Cart !== "undefined") Cart.updateBadge();
-                if (typeof mountMobileNav === "function") mountMobileNav();
-            }
-            if (ctx.mode === "signup") {
-                setTimeout(() => { location.href = "account.html"; }, 400);
-            }
+            setTimeout(() => { location.href = "account.html"; }, 400);
         } else if (typeof Utils !== "undefined") {
             Utils.toast(res.message || "Invalid OTP", "error");
         }

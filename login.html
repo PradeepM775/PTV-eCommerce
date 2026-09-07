@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <link rel="icon" href="assets/images/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" href="assets/images/favicon-32.png" sizes="32x32">
-    <link rel="apple-touch-icon" href="assets/images/favicon-180.png">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login – PRADEX</title>
     <link rel="stylesheet" href="assets/css/style.css">
@@ -14,33 +12,30 @@
 </head>
 <body>
     <div id="header"></div>
-
     <div class="auth-page">
         <div class="auth-card">
             <h1>Welcome Back</h1>
-            <p class="subtitle">Login with email OTP – no password needed</p>
-
+            <p class="subtitle">Login with your email and password</p>
             <form id="loginForm">
                 <div class="form-group">
-                    <label>Email Address</label>
-                    <input type="email" name="email" class="form-control" required placeholder="you@example.com">
+                    <label>Email</label>
+                    <input type="email" name="email" class="form-control" required placeholder="you@example.com" autocomplete="email">
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">Send OTP</button>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" class="form-control" required placeholder="Your password" autocomplete="current-password" minlength="6">
+                </div>
+                <div style="text-align:right;margin:-0.35rem 0 1rem">
+                    <a href="forgot-password.html" style="font-size:0.85rem">Forgot password?</a>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Login</button>
             </form>
-
-            <div class="auth-divider">or</div>
-            <button class="btn btn-outline btn-block" onclick="Utils.toast('Google Sign-In will be enabled after setup', 'info')">
-                Continue with Google
-            </button>
-
             <p style="text-align:center;margin-top:1.5rem;font-size:0.9rem;color:var(--text-muted)">
                 New here? <a href="signup.html">Create account</a>
             </p>
         </div>
     </div>
-
     <div id="footer"></div>
-
     <script src="assets/js/config.js"></script>
     <script src="assets/js/api.js"></script>
     <script src="assets/js/cart.js"></script>
@@ -51,27 +46,22 @@
         document.getElementById("header").innerHTML = renderHeader();
         document.getElementById("footer").innerHTML = renderFooter();
         Cart.updateBadge();
-
-        if (Auth.isLoggedIn()) {
-            window.location.href = "account.html";
-        }
+        if (Auth.isLoggedIn()) location.href = "account.html";
 
         document.getElementById("loginForm").addEventListener("submit", async (e) => {
             e.preventDefault();
-            const email = e.target.email.value.trim();
-            const btn = e.target.querySelector("button");
-            btn.disabled = true;
-            btn.textContent = "Sending...";
-
-            const res = await Auth.requestOTP(email);
+            const fd = new FormData(e.target);
+            const email = String(fd.get("email") || "").trim();
+            const password = String(fd.get("password") || "").trim();
+            const btn = e.target.querySelector("button[type=submit]");
+            btn.disabled = true; btn.textContent = "Logging in...";
+            const res = await Auth.loginWithPassword(email, password);
             if (res.success) {
-                Utils.toast(res.message + (res.data && res.data.demo_otp ? " → " + res.data.demo_otp : ""), "success");
-                sessionStorage.setItem("ptv_otp_email", email);
-                window.location.href = "verify-otp.html";
+                Utils.toast("Login successful", "success");
+                location.href = "account.html";
             } else {
-                Utils.toast(res.message, "error");
-                btn.disabled = false;
-                btn.textContent = "Send OTP";
+                Utils.toast(res.message || "Login failed", "error");
+                btn.disabled = false; btn.textContent = "Login";
             }
         });
     </script>

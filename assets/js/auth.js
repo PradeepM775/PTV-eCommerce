@@ -74,6 +74,144 @@ const Auth = {
         return { success: true, message: "Login successful", data: localUser };
     },
 
+
+    async checkExists(email) {
+        try {
+            const res = await API.checkUserExists(email);
+            if (res && res.success) return res;
+        } catch (e) {}
+        // local fallback
+        try {
+            const local = JSON.parse(localStorage.getItem("ptv_local_users") || "{}");
+            return { success: true, data: { exists: !!local[String(email).toLowerCase()] } };
+        } catch (e) {
+            return { success: true, data: { exists: false } };
+        }
+    },
+
+    async loginWithPassword(email, password) {
+        email = String(email || "").trim().toLowerCase();
+        password = String(password || "").trim();
+        if (!email || !password) return { success: false, message: "Email and password required" };
+
+        try {
+            const res = await API.loginUser(email, password);
+            if (res && res.success && res.data) {
+                this.setUser(res.data);
+                return res;
+            }
+            if (res && !res.success) {
+                // try local fallback
+                const local = this._localLogin(email, password);
+                if (local) return local;
+                return res;
+            }
+        } catch (e) {}
+
+        const local = this._localLogin(email, password);
+        if (local) return local;
+        return { success: false, message: "Invalid email or password" };
+    },
+
+    _localLogin(email, password) {
+        try {
+            const local = JSON.parse(localStorage.getItem("ptv_local_users") || "{}");
+            const u = local[email];
+            if (!u) return null;
+            if (u.password !== password) return { success: false, message: "Invalid email or password" };
+            const pub = { user_id: u.user_id, name: u.name, email: u.email, phone: u.phone || "", email_verified: true };
+            this.setUser(pub);
+            return { success: true, message: "Login successful", data: pub };
+        } catch (e) {
+            return null;
+        }
+    },
+
+    _localSaveUser(user, password) {
+        try {
+            const local = JSON.parse(localStorage.getItem("ptv_local_users") || "{}");
+            local[String(user.email).toLowerCase()] = { ...user, password };
+            localStorage.setItem("ptv_local_users", JSON.stringify(local));
+        } catch (e) {}
+    },
+
+    /**
+     * After OTP verified for signup: create account with password
+     */
+    async completeSignup(email, otp, { name, phone, password }) {
+        const v = await API.verifyOTP(email, otp);
+        if (!v.success) return v;
+        password = String(password || "").trim();
+        if (password.length < 6) return { success: false, message: "Password must be at least 6 characters" };
+
+        let res;
+        try {
+            res = await API.createUser({ name, email, phone, password, email_verified: true });
+        } catch (e) {
+            res = { success: false, message: e.message || "Network error" };
+        }
+
+        if (res && res.success && res.data) {
+            this._localSaveUser(res.data, password);
+            this.setUser(res.data);
+            return res;
+        }
+
+        // Local fallback if sheet fails
+        if (res && /already exists/i.test(res.message || "")) return res;
+
+        const localUser = {
+            user_id: "U-" + Date.now(),
+            name: name || email.split("@")[0],
+            email,
+            phone: phone || "",
+            email_verified: true
+        };
+        this._localSaveUser(localUser, password);
+        this.setUser(localUser);
+        return { success: true, message: "Account created", data: localUser };
+    },
+
+    /**
+     * After OTP verified for forgot password
+     */
+    async completePasswordReset(email, otp, password) {
+        const v = await API.verifyOTP(email, otp);
+        if (!v.success) return v;
+        password = String(password || "").trim();
+        if (password.length < 6) return { success: false, message: "Password must be at least 6 characters" };
+
+        try {
+            const res = await API.setUserPassword(email, password);
+            if (res && res.success) {
+                this._localSaveUser(res.data || { email, name: email.split("@")[0] }, password);
+                return { success: true, message: "Password updated. Please login.", data: res.data };
+            }
+            if (res && !res.success) {
+                // local
+                const local = JSON.parse(localStorage.getItem("ptv_local_users") || "{}");
+                if (local[email]) {
+                    local[email].password = password;
+                    localStorage.setItem("ptv_local_users", JSON.stringify(local));
+                    return { success: true, message: "Password updated. Please login." };
+                }
+                return res;
+            }
+        } catch (e) {}
+
+        try {
+            const local = JSON.parse(localStorage.getItem("ptv_local_users") || "{}");
+            if (local[email]) {
+                local[email].password = password;
+                localStorage.setItem("ptv_local_users", JSON.stringify(local));
+                return { success: true, message: "Password updated. Please login." };
+            }
+        } catch (e) {}
+        return { success: false, message: "Could not update password" };
+    },
+
+    // Legacy OTP login path kept for compatibility but prefers password accounts
+
     getAdminSession() {
         try {
             const s = JSON.parse(localStorage.getItem(this.ADMIN_KEY));

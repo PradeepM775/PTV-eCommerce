@@ -36,9 +36,7 @@
             <button class="btn btn-primary btn-block" id="verifyBtn" onclick="verify()">Verify OTP</button>
             <button class="btn btn-outline btn-block" style="margin-top:0.75rem" id="resendBtn" onclick="resend()" disabled>Resend OTP</button>
 
-            <p style="text-align:center;margin-top:1rem;font-size:0.85rem;color:var(--text-dim)">
-                Demo mode: use <strong>123456</strong>
-            </p>
+
         </div>
     </div>
 
@@ -59,6 +57,25 @@
             window.location.href = "login.html";
         }
         document.getElementById("emailDisplay").textContent = email;
+        const purpose = sessionStorage.getItem("ptv_otp_purpose") || "signup";
+        const h1 = document.querySelector(".auth-card h1");
+        if (purpose === "reset" && h1) h1.textContent = "Reset Password";
+        // For reset: show new password fields after structure - inject if needed
+        if (purpose === "reset" || purpose === "signup") {
+            const btn = document.getElementById("verifyBtn");
+            const box = document.createElement("div");
+            box.id = "pwdBox";
+            box.innerHTML = purpose === "reset" ? `
+                <div class="form-group" style="margin-top:1rem;text-align:left">
+                    <label>New Password</label>
+                    <input type="password" id="newPassword" class="form-control" minlength="6" placeholder="Min 6 characters" required>
+                </div>
+                <div class="form-group" style="text-align:left">
+                    <label>Confirm Password</label>
+                    <input type="password" id="newPassword2" class="form-control" minlength="6" placeholder="Re-enter password" required>
+                </div>` : `<p style="font-size:0.8rem;color:var(--text-muted);margin:0.75rem 0 0">After OTP, your account will be created with the password you chose.</p>`;
+            btn.parentNode.insertBefore(box, btn);
+        }
 
         // OTP inputs UX
         const inputs = document.querySelectorAll("#otpInputs input");
@@ -94,26 +111,54 @@
                 Utils.toast("Enter complete 6-digit OTP", "error");
                 return;
             }
+            const purpose = sessionStorage.getItem("ptv_otp_purpose") || "signup";
             const btn = document.getElementById("verifyBtn");
             btn.disabled = true;
             btn.textContent = "Verifying...";
 
-            const extra = {
-                name: sessionStorage.getItem("ptv_signup_name") || "",
-                phone: sessionStorage.getItem("ptv_signup_phone") || ""
-            };
-            const res = await Auth.verifyOTP(email, otp, extra);
-            if (res.success) {
-                sessionStorage.removeItem("ptv_otp_email");
-                sessionStorage.removeItem("ptv_signup_name");
-                sessionStorage.removeItem("ptv_signup_phone");
-                Utils.toast("Login successful!", "success");
-                window.location.href = "account.html";
+            let res;
+            if (purpose === "reset") {
+                const p1 = document.getElementById("newPassword")?.value || "";
+                const p2 = document.getElementById("newPassword2")?.value || "";
+                if (p1.length < 6) {
+                    Utils.toast("Password must be at least 6 characters", "error");
+                    btn.disabled = false; btn.textContent = "Verify OTP";
+                    return;
+                }
+                if (p1 !== p2) {
+                    Utils.toast("Passwords do not match", "error");
+                    btn.disabled = false; btn.textContent = "Verify OTP";
+                    return;
+                }
+                res = await Auth.completePasswordReset(email, otp, p1);
+                if (res.success) {
+                    sessionStorage.removeItem("ptv_otp_email");
+                    sessionStorage.removeItem("ptv_otp_purpose");
+                    Utils.toast(res.message || "Password updated", "success");
+                    location.href = "login.html";
+                    return;
+                }
             } else {
-                Utils.toast(res.message, "error");
-                btn.disabled = false;
-                btn.textContent = "Verify OTP";
+                // signup
+                res = await Auth.completeSignup(email, otp, {
+                    name: sessionStorage.getItem("ptv_signup_name") || "",
+                    phone: sessionStorage.getItem("ptv_signup_phone") || "",
+                    password: sessionStorage.getItem("ptv_signup_password") || ""
+                });
+                if (res.success) {
+                    sessionStorage.removeItem("ptv_otp_email");
+                    sessionStorage.removeItem("ptv_otp_purpose");
+                    sessionStorage.removeItem("ptv_signup_name");
+                    sessionStorage.removeItem("ptv_signup_phone");
+                    sessionStorage.removeItem("ptv_signup_password");
+                    Utils.toast("Account created!", "success");
+                    location.href = "account.html";
+                    return;
+                }
             }
+            Utils.toast(res?.message || "Verification failed", "error");
+            btn.disabled = false;
+            btn.textContent = "Verify OTP";
         }
 
         async function resend() {
