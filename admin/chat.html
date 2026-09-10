@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Inbox – PRADEX Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+      .chat-layout { display: grid; grid-template-columns: 300px 1fr; gap: 1rem; min-height: 70vh; }
+      @media (max-width: 900px) { .chat-layout { grid-template-columns: 1fr; } }
+      .chat-list, .chat-main { background: #fff; border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+      .chat-list-h, .chat-main-h { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); background: #fafbfc; }
+      .chat-list-h h3, .chat-main-h h3 { margin: 0; font-size: 0.95rem; }
+      .chat-threads { overflow-y: auto; flex: 1; max-height: 65vh; }
+      .chat-thread-item { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+      .chat-thread-item:hover, .chat-thread-item.active { background: #eff6ff; }
+      .chat-thread-item strong { display: block; font-size: 0.88rem; }
+      .chat-thread-item span { font-size: 0.75rem; color: var(--text-muted); }
+      .chat-thread-item .preview { font-size: 0.78rem; color: var(--text-dim); margin-top: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .badge-u { display: inline-block; background: #dc2626; color: #fff; border-radius: 999px; font-size: 0.65rem; padding: 0.1rem 0.4rem; margin-left: 0.35rem; }
+      .chat-msgs { flex: 1; overflow-y: auto; padding: 1rem; max-height: 50vh; background: #f8fafc; }
+      .bubble { max-width: 80%; margin-bottom: 0.65rem; padding: 0.65rem 0.85rem; border-radius: 12px; font-size: 0.88rem; line-height: 1.45; }
+      .bubble.customer { background: #fff; border: 1px solid var(--border); margin-right: auto; }
+      .bubble.admin { background: #dbeafe; margin-left: auto; }
+      .bubble.system { background: #f1f5f9; color: var(--text-muted); margin: 0.5rem auto; text-align: center; font-size: 0.8rem; max-width: 90%; }
+      .bubble .meta { font-size: 0.7rem; color: var(--text-dim); margin-top: 0.3rem; }
+      .bubble img { max-width: 180px; border-radius: 8px; margin-top: 0.35rem; }
+      .chat-compose { padding: 0.75rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.5rem; }
+      .canned { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+      .canned button { font-size: 0.72rem; padding: 0.25rem 0.5rem; border-radius: 999px; border: 1px solid var(--border); background: #fff; cursor: pointer; }
+      .compose-row { display: flex; gap: 0.5rem; align-items: flex-end; }
+      .compose-row textarea { flex: 1; min-height: 44px; max-height: 120px; }
+      .chat-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+      .empty-chat { padding: 2rem; text-align: center; color: var(--text-muted); }
+    </style>
+</head>
+<body class="admin-body">
+    <aside class="admin-sidebar" id="sidebar"></aside>
+    <div class="admin-main">
+        <div class="admin-topbar">
+            <button class="admin-sidebar-toggle" type="button" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+            <div class="admin-search"><input type="search" id="threadSearch" placeholder="Search chats..." oninput="renderThreadList()"></div>
+            <div class="admin-topbar-right">
+                <div class="admin-avatar">P</div>
+                <div class="admin-user-meta"><strong>Admin</strong><span>Chat</span></div>
+            </div>
+        </div>
+        <div class="admin-content">
+            <div class="page-header">
+                <div>
+                    <div class="breadcrumb-mini">Home › Chat</div>
+                    <h1>Chat Inbox</h1>
+                    <p>Order & product customer chats. Reply without WhatsApp.</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="loadThreads()">Refresh list</button>
+            </div>
+            <div class="chat-layout">
+                <div class="chat-list">
+                    <div class="chat-list-h"><h3>Conversations</h3></div>
+                    <div class="chat-threads" id="threadList"><div class="empty-chat">Loading…</div></div>
+                </div>
+                <div class="chat-main">
+                    <div class="chat-main-h" id="chatHead"><h3>Select a conversation</h3></div>
+                    <div class="chat-msgs" id="chatMsgs"><div class="empty-chat">Pick a thread from the left</div></div>
+                    <div class="chat-compose" id="chatCompose" hidden>
+                        <div class="chat-tools">
+                            <select id="statusSel" class="form-control" style="max-width:150px" onchange="updateStatus()">
+                                <option value="open">Open</option>
+                                <option value="waiting_customer">Waiting customer</option>
+                                <option value="resolved">Resolved</option>
+                            </select>
+                            <input class="form-control" id="assignTo" placeholder="Assign staff username" style="max-width:160px">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="saveAssign()">Assign</button>
+                        </div>
+                        <div class="canned" id="canned"></div>
+                        <div class="compose-row">
+                            <textarea id="replyText" class="form-control" placeholder="Type reply…"></textarea>
+                            <input type="file" id="replyImg" accept="image/*" style="max-width:110px">
+                            <button type="button" class="btn btn-primary" onclick="sendReply()">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/staff.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/admin-common.js"></script>
+    <script>
+        if (!Auth.isAdminLoggedIn()) location.href = "login.html";
+        let threads = [];
+        let activeId = null;
+        let pollTimer = null;
+        const session = Auth.getAdminSession() || {};
+
+        function esc(s) {
+            return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+        }
+
+        async function loadThreads() {
+            const res = await API.chatListThreads({ role: session.role, assigned_to: session.role === "super_admin" ? "" : (session.username || "") });
+            threads = (res && res.success && res.data) ? res.data : [];
+            renderThreadList();
+        }
+
+        function renderThreadList() {
+            const q = (document.getElementById("threadSearch").value || "").toLowerCase();
+            let list = threads;
+            if (q) list = list.filter(t =>
+                String(t.customer_name||"").toLowerCase().includes(q) ||
+                String(t.customer_email||"").toLowerCase().includes(q) ||
+                String(t.order_id||"").toLowerCase().includes(q) ||
+                String(t.subject||"").toLowerCase().includes(q)
+            );
+            const el = document.getElementById("threadList");
+            if (!list.length) {
+                el.innerHTML = '<div class="empty-chat">No chats yet</div>';
+                return;
+            }
+            el.innerHTML = list.map(t => {
+                const unread = Number(t.admin_unread) || 0;
+                return `<div class="chat-thread-item ${t.thread_id===activeId?'active':''}" data-id="${esc(t.thread_id)}">
+                    <strong>${esc(t.customer_name || t.customer_email || "Customer")}${unread?`<span class="badge-u">${unread}</span>`:""}</strong>
+                    <span>${esc(t.order_id || t.product_id || "General")} · ${esc(t.status || "open")}</span>
+                    <div class="preview">${esc(t.last_message || t.subject || "")}</div>
+                </div>`;
+            }).join("");
+            el.querySelectorAll(".chat-thread-item").forEach(n => {
+                n.onclick = () => openThread(n.getAttribute("data-id"));
+            });
+        }
+
+        async function openThread(id) {
+            activeId = id;
+            renderThreadList();
+            const t = threads.find(x => x.thread_id === id);
+            document.getElementById("chatHead").innerHTML = `<h3>${esc(t?.subject || t?.customer_email || id)}</h3>
+                <div style="font-size:0.8rem;color:var(--text-muted)">${esc(t?.customer_name||"")} · ${esc(t?.customer_email||"")} ${t?.order_id?"· Order "+esc(t.order_id):""}</div>`;
+            document.getElementById("chatCompose").hidden = false;
+            if (t) document.getElementById("statusSel").value = t.status || "open";
+            document.getElementById("assignTo").value = t?.assigned_to || "";
+            await loadMessages(true);
+            await API.chatMarkRead(id, "admin");
+            // update local unread
+            if (t) t.admin_unread = 0;
+            renderThreadList();
+        }
+
+        async function loadMessages(scroll) {
+            if (!activeId) return;
+            const res = await API.chatGetMessages(activeId);
+            const msgs = (res && res.data) || [];
+            const box = document.getElementById("chatMsgs");
+            box.innerHTML = msgs.length ? msgs.map(m => {
+                const cls = m.sender === "admin" ? "admin" : m.sender === "system" ? "system" : "customer";
+                return `<div class="bubble ${cls}">
+                    <div>${esc(m.text || "")}</div>
+                    ${m.image_url ? `<img src="${esc(m.image_url)}" alt="">` : ""}
+                    <div class="meta">${esc(m.sender_name || m.sender)} · ${m.created_at ? new Date(m.created_at).toLocaleString("en-IN") : ""}</div>
+                </div>`;
+            }).join("") : '<div class="empty-chat">No messages</div>';
+            if (scroll) box.scrollTop = box.scrollHeight;
+        }
+
+        async function sendReply() {
+            if (!activeId) return;
+            const text = document.getElementById("replyText").value.trim();
+            const file = document.getElementById("replyImg").files[0];
+            let image_url = "";
+            if (file) {
+                image_url = await new Promise((resolve) => {
+                    const r = new FileReader();
+                    r.onload = () => resolve(r.result);
+                    r.readAsDataURL(file);
+                });
+            }
+            if (!text && !image_url) return;
+            const res = await API.chatSendMessage({
+                thread_id: activeId,
+                text,
+                image_url,
+                sender: "admin",
+                sender_name: session.name || session.username || "Admin"
+            });
+            if (res && res.success) {
+                document.getElementById("replyText").value = "";
+                document.getElementById("replyImg").value = "";
+                await loadMessages(true);
+                await loadThreads();
+            } else Utils.toast((res && res.message) || "Send failed", "error");
+        }
+
+        async function updateStatus() {
+            if (!activeId) return;
+            await API.chatUpdateThread({ thread_id: activeId, status: document.getElementById("statusSel").value });
+            Utils.toast("Status updated", "success");
+            loadThreads();
+        }
+        async function saveAssign() {
+            if (!activeId) return;
+            await API.chatUpdateThread({ thread_id: activeId, assigned_to: document.getElementById("assignTo").value.trim() });
+            Utils.toast("Assigned", "success");
+            loadThreads();
+        }
+
+        async function loadCanned() {
+            const res = await API.chatCannedReplies();
+            const list = (res && res.data) || [];
+            document.getElementById("canned").innerHTML = list.map(c =>
+                `<button type="button" data-t="${esc(c.text)}">${esc(c.title)}</button>`
+            ).join("");
+            document.querySelectorAll("#canned button").forEach(b => {
+                b.onclick = () => { document.getElementById("replyText").value = b.getAttribute("data-t"); };
+            });
+        }
+
+        // Soft poll messages only when a thread is open — never reloads whole page
+        pollTimer = setInterval(() => {
+            if (document.hidden || !activeId) return;
+            if (document.activeElement && document.activeElement.id === "replyText") return;
+            loadMessages(false);
+        }, 10000);
+
+        loadThreads();
+        loadCanned();
+    </script>
+</body>
+</html>

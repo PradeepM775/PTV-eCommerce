@@ -139,3 +139,11 @@ body .filters-bar input, body .filters-bar select { min-height:44px; }
  body .category-card h3 { font-size:13px; }
 }
 @media(prefers-reduced-motion:reduce) { body .product-card { transition:none; } }
+
+/* Customer messaging visuals; chat behavior remains unchanged. */
+body .msg-side, body .msg-pane { background:var(--bg-card); border-color:var(--border); border-radius:14px; }
+body .msg-item.active, body .msg-item:hover { background:#233b2e; }
+body .mb.me { background:#294b3b; color:#eef9f2; }
+body .mb.them { background:#202d25; color:var(--text); border-color:#41574a; }
+body .msg-send textarea { min-width:0; }
+@media(max-width:560px) { body .msg-send { flex-wrap:wrap; } body .msg-send textarea { flex-basis:100%; } }

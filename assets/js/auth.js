@@ -254,12 +254,74 @@ const Auth = {
             res = {
                 success: true,
                 message: "Login successful",
-                data: { token: "local-admin-" + Date.now(), expires: Date.now() + 8 * 3600000 }
+                data: {
+                    token: "local-admin-" + Date.now(),
+                    expires: Date.now() + 8 * 3600000,
+                    username: username,
+                    name: "Super Admin",
+                    role: "super_admin",
+                    can_delete: true,
+                    can_manage_staff: true
+                }
             };
         }
-        if (res.success && res.data) {
+        if (res && res.success && res.data) {
+            if (!res.data.role) {
+                res.data.role = "super_admin";
+                res.data.can_delete = true;
+                res.data.can_manage_staff = true;
+                res.data.username = res.data.username || username;
+                res.data.name = res.data.name || username;
+            }
             this.setAdminSession(res.data);
         }
-        return res;
-    }
+        return res || { success: false, message: "Invalid credentials", data: null };
+    },
+
+    /**
+     * One login for both client + admin/staff.
+     * Tries admin/staff first, then customer account.
+     * Returns { success, role: "admin"|"customer", data, redirect }
+     */
+    async unifiedLogin(loginId, password) {
+        loginId = String(loginId || "").trim();
+        password = String(password || "").trim();
+        if (!loginId || !password) {
+            return { success: false, message: "Enter username/email and password" };
+        }
+
+        // 1) Admin / staff
+        const adminRes = await this.adminLogin(loginId, password);
+        if (adminRes && adminRes.success) {
+            // Clear customer session so roles don't mix on shared device
+            try { this.logout(); } catch (e) {}
+            return {
+                success: true,
+                role: "admin",
+                message: "Admin login successful",
+                data: adminRes.data,
+                redirect: "admin"
+            };
+        }
+
+        // 2) Customer (email + password)
+        const userRes = await this.loginWithPassword(loginId, password);
+        if (userRes && userRes.success) {
+            try { this.adminLogout(); } catch (e) {}
+            return {
+                success: true,
+                role: "customer",
+                message: "Login successful",
+                data: userRes.data,
+                redirect: "customer"
+            };
+        }
+
+        return {
+            success: false,
+            message: (userRes && userRes.message) || (adminRes && adminRes.message) || "Invalid login or password"
+        };
+    },
+
 };
+

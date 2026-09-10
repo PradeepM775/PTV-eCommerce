@@ -124,6 +124,7 @@
                     <div class="detail-actions">
                         <button type="button" class="btn btn-outline" id="wishBtn" onclick="toggleWish()">${Wishlist.has(p.product_id) ? "♥ Wishlisted" : "♡ Wishlist"}</button>
                         <button class="btn btn-primary" onclick="doAddToCart()" ${p.stock <= 0 ? "disabled" : ""}>Add to Cart</button>
+                        <button type="button" class="btn btn-outline" onclick="askAboutProduct()">Ask about this</button>
                         <button class="btn btn-accent" onclick="doBuyNow()" ${p.stock <= 0 ? "disabled" : ""}>Buy Now</button>
                     </div>
                 </div>
@@ -167,6 +168,30 @@
             if (q < 1) q = 1;
             if (product && q > product.stock) q = product.stock;
             el.textContent = q;
+        }
+
+        async function askAboutProduct() {
+            if (!product) return;
+            if (!Auth.isLoggedIn()) {
+                Utils.toast("Login to ask about this product", "info");
+                if (typeof openAuthModal === "function") openAuthModal("login");
+                else location.href = "login.html";
+                return;
+            }
+            const user = Auth.getUser() || {};
+            const msg = prompt("Your question about this product:", "Hi, I have a question about this product.");
+            if (msg === null) return;
+            const res = await API.chatEnsureThread({
+                product_id: product.product_id,
+                customer_email: user.email,
+                customer_name: user.name || "",
+                subject: "Product: " + (product.name || ""),
+                first_message: msg || "Hi, I have a question about this product."
+            });
+            if (res && res.success) {
+                Utils.toast("Message sent — check Messages", "success");
+                setTimeout(() => location.href = "messages.html", 600);
+            } else Utils.toast((res && res.message) || "Could not start chat", "error");
         }
 
         function doAddToCart() {

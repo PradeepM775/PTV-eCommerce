@@ -248,6 +248,32 @@ const API = {
     },
 
     // ========== ADMIN ==========
+    
+    async chatListThreads(params) {
+        return this.request("chatListThreads", params || {});
+    },
+    async chatGetMessages(threadId) {
+        return this.request("chatGetMessages", { thread_id: threadId });
+    },
+    async chatSendMessage(payload) {
+        return this.request("chatSendMessage", payload || {});
+    },
+    async chatEnsureThread(payload) {
+        return this.request("chatEnsureThread", payload || {});
+    },
+    async chatUpdateThread(payload) {
+        return this.request("chatUpdateThread", payload || {});
+    },
+    async chatMarkRead(threadId, who) {
+        return this.request("chatMarkRead", { thread_id: threadId, who: who || "customer" });
+    },
+    async chatUnreadCount(params) {
+        return this.request("chatUnreadCount", params || {});
+    },
+    async chatCannedReplies() {
+        return this.request("chatCannedReplies", {});
+    },
+
     async adminLogin(username, password) {
         const res = await this.request("adminLogin", { username, password });
         if (res && res.success) return res;

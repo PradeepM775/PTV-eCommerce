@@ -6,7 +6,7 @@ const CONFIG = {
     APP_NAME: "PRADEX",
     SITE_URL: "https://pradeepm775.github.io/pradex-ecommerce/",
     TAGLINE: "Build. Experiment. Innovate.",
-    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbznnR2HX08owQOOZ-JbVoxDgHG6FqoPgOdGveixIwnPpIWZQC6VrJ0nZ3Fzv5l1LCLmiA/exec", // Replace after deploying Apps Script
+    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxMTG4n301mH3sEY0DCYPiHmcuqDt8p_q4IIrrA1xIkoi2UxKIFg0vg-p24m09JKQ7T7g/exec", // Replace after deploying Apps Script
     CURRENCY: "INR",
     CURRENCY_SYMBOL: "₹",
     DEMO_MODE: false, // Set to false for production

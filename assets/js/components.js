@@ -70,7 +70,8 @@ function renderHeader(activePage = "") {
             <a href="about.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg></span><span>About</span></a>
             <a href="contact.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M6.5 3.5 9 8 6.8 9.8c1.4 3 3.8 5.4 6.8 6.8l1.9-2.2 4.4 2.6c-.6 2.4-2.8 4-5.3 3.5A14.5 14.5 0 0 1 3.1 9c-.5-2.5 1.1-4.8 3.4-5.5Z"/></svg></span><span>Contact</span></a>
             ${user
-              ? `<a href="account.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span>My Account</span></a>`
+              ? `<a href="account.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span>My Account</span></a>
+              <a href="messages.html" onclick="closeMobileNav()"><span class="drawer-icon">💬</span><span>Messages</span></a>`
               : `<a href="javascript:void(0)" onclick="closeMobileNav();openAuthModal('login')"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span>Login / Signup</span></a>`}
             <a href="cart.html" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H6M10 20h.01M18 20h.01"/></svg></span><span>Cart</span></a>
             <a href="https://wa.me/${(CONFIG.WHATSAPP || '').replace(/\\D/g, '')}" target="_blank" rel="noopener" onclick="closeMobileNav()"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20l1.2-4.6a8.5 8.5 0 1 1 16.3-3.9Z"/><path d="M8.5 8.5c.8 3 2 4.2 5 5"/></svg></span><span>WhatsApp Support</span></a>
@@ -313,12 +314,12 @@ function authModalHTML() {
             <p class="auth-sub">Login with your email. We will send a one-time OTP.</p>
             <form id="authLoginForm" onsubmit="return authSubmitLogin(event)">
               <div class="form-group">
-                <label>Email</label>
-                <input type="email" name="email" class="form-control" required placeholder="you@email.com" autocomplete="email">
+                <label>Email or Username</label>
+                <input type="text" name="email" class="form-control" required placeholder="you@email.com or admin" autocomplete="username">
               </div>
               <div class="form-group">
                 <label>Password</label>
-                <input type="password" name="password" class="form-control" required placeholder="Password" autocomplete="current-password" minlength="6">
+                <input type="password" name="password" class="form-control" required placeholder="Password" autocomplete="current-password" minlength="4">
               </div>
               <p style="text-align:right;margin:-0.25rem 0 0.75rem"><a href="forgot-password.html" style="font-size:0.8rem">Forgot password?</a></p>
               <button type="submit" class="btn btn-primary btn-block" id="authLoginBtn">Login</button>
@@ -423,21 +424,25 @@ function authBackToEmail() {
 
 async function authSubmitLogin(e) {
     e.preventDefault();
-    const email = e.target.email.value.trim();
+    const login = e.target.email.value.trim();
     const password = e.target.password.value;
     const btn = document.getElementById("authLoginBtn");
     btn.disabled = true; btn.textContent = "Logging in...";
     try {
-        const res = await Auth.loginWithPassword(email, password);
+        const res = await Auth.unifiedLogin(login, password);
         if (res.success) {
             sessionStorage.setItem("ptv_login_prompt_shown", "1");
-            if (typeof Utils !== "undefined") Utils.toast("Welcome! Login successful", "success");
+            if (typeof Utils !== "undefined") Utils.toast(res.message || "Login successful", "success");
             closeAuthModal();
-            const header = document.getElementById("header");
-            if (header && typeof renderHeader === "function") {
-                header.innerHTML = renderHeader(header.getAttribute("data-page") || "");
-                if (typeof Cart !== "undefined") Cart.updateBadge();
-                if (typeof mountMobileNav === "function") mountMobileNav();
+            if (res.role === "admin") {
+                location.href = "admin/dashboard.html";
+            } else {
+                const header = document.getElementById("header");
+                if (header && typeof renderHeader === "function") {
+                    header.innerHTML = renderHeader(header.getAttribute("data-page") || "");
+                    if (typeof Cart !== "undefined") Cart.updateBadge();
+                    if (typeof mountMobileNav === "function") mountMobileNav();
+                }
             }
         } else if (typeof Utils !== "undefined") {
             Utils.toast(res.message || "Login failed", "error");
