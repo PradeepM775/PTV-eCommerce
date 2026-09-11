@@ -7,65 +7,61 @@
     <title>Staff – PRADEX Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/admin.css">
+    <style>
+      .role-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+      .role-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 0.9rem 1rem; box-shadow: var(--shadow); }
+      .role-card h4 { margin: 0 0 0.35rem; font-size: 0.88rem; }
+      .role-card p { margin: 0; font-size: 0.75rem; color: var(--text-muted); line-height: 1.4; }
+      .staff-toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
+      .staff-toolbar input { max-width: 240px; }
+      .perm-yes { color: #059669; font-weight: 600; font-size: 0.8rem; }
+      .perm-no { color: var(--text-muted); font-size: 0.8rem; }
+      .hint-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 0.75rem 1rem; font-size: 0.82rem; color: #1e40af; margin-bottom: 1rem; }
+    </style>
+    <link rel="stylesheet" href="css/theme.css">
 </head>
 <body class="admin-body">
-    <aside class="admin-sidebar" id="sidebar">
-        <div class="logo">
-            <span class="logo-icon">P</span>
-            <div>
-                <span>PRADEX Admin</span>
-                <span class="logo-sub">Team &amp; access</span>
-            </div>
-        </div>
-        <nav class="admin-nav">
-            <a href="dashboard.html"><span class="nav-icon">⌂</span> Dashboard</a>
-            <a href="products.html"><span class="nav-icon">▣</span> Products</a>
-            <a href="inventory.html"><span class="nav-icon">▦</span> Inventory</a>
-            <a href="orders.html"><span class="nav-icon">🛒</span> Orders</a>
-            <a href="purchasing.html"><span class="nav-icon">🧾</span> Purchasing</a>
-            <a href="customers.html"><span class="nav-icon">👤</span> Customers</a>
-            <a href="categories.html"><span class="nav-icon">🏷</span> Categories</a>
-            <a href="coupons.html"><span class="nav-icon">🎟</span> Coupons</a>
-            <a href="reports.html"><span class="nav-icon">◉</span> Reports</a>
-            <a href="finance.html"><span class="nav-icon">💳</span> Finance</a>
-            <a href="settings.html"><span class="nav-icon">⚙</span> Settings</a>
-            <a href="staff.html" class="active"><span class="nav-icon">👥</span> Staff</a>
-            <a href="add-product.html"><span class="nav-icon">＋</span> Add Product</a>
-            <a href="#" onclick="adminLogout()"><span class="nav-icon">→</span> Logout</a>
-        </nav>
-    </aside>
-
+    <aside class="admin-sidebar" id="sidebar"></aside>
     <div class="admin-main">
         <div class="admin-topbar">
             <button class="admin-sidebar-toggle" type="button" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
-            <h2 style="margin:0;font-size:1rem;color:var(--text-muted)">Staff &amp; Activity</h2>
+            <div class="admin-search"><input type="search" id="staffSearch" placeholder="Search staff..." oninput="renderStaff()"></div>
             <div class="admin-topbar-right">
                 <div class="admin-avatar">P</div>
                 <div class="admin-user-meta"><strong id="whoName">Admin</strong><span id="whoRole">Super Admin</span></div>
             </div>
         </div>
-
         <div class="admin-content">
             <div class="page-header">
                 <div>
-                    <h1>Staff</h1>
-                    <p>Hire helpers, set roles, control delete access. Login and activity history below.</p>
+                    <div class="breadcrumb-mini">Home › Staff</div>
+                    <h1>Staff &amp; Access</h1>
+                    <p>Add team members, roles, delete permission. Login + activity from Google Sheets.</p>
                 </div>
                 <button type="button" class="btn btn-primary" onclick="openForm()">+ Add staff</button>
             </div>
 
-            <div class="panel" style="margin-bottom:1.25rem">
-                <div class="panel-h"><h3>Team members</h3></div>
-                <div class="admin-table-wrap">
-                    <table class="admin-table">
-                        <thead>
-                            <tr>
-                                <th>Name</th><th>Username</th><th>Role</th><th>Delete?</th>
-                                <th>Status</th><th>Last login</th><th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="staffBody"></tbody>
-                    </table>
+            <div class="hint-box">
+                <strong>Delete control:</strong> If “Can delete” is OFF, staff must request delete → you approve in 🔔 Notifications → then item is removed.
+                <br><strong>Login:</strong> Same store login — staff username + password → Admin panel (role pages only).
+            </div>
+
+            <div class="role-cards">
+                <div class="role-card">
+                    <h4>Super Admin</h4>
+                    <p>Full access · Staff · Delete · Settings · Finance</p>
+                </div>
+                <div class="role-card">
+                    <h4>Orders</h4>
+                    <p>Orders · Customers · Chat · Reports · Tracking</p>
+                </div>
+                <div class="role-card">
+                    <h4>Inventory</h4>
+                    <p>Products · Stock · Purchasing · Categories · Coupons</p>
+                </div>
+                <div class="role-card">
+                    <h4>Support</h4>
+                    <p>Orders view · Customers · Chat inbox</p>
                 </div>
             </div>
 
@@ -75,49 +71,76 @@
                     <form id="staffForm">
                         <input type="hidden" id="staff_id">
                         <div class="form-row">
-                            <div class="form-group"><label>Full name</label><input class="form-control" id="name" required></div>
-                            <div class="form-group"><label>Email</label><input type="email" class="form-control" id="email"></div>
+                            <div class="form-group"><label>Full name *</label><input class="form-control" id="name" required></div>
+                            <div class="form-group"><label>Email</label><input type="email" class="form-control" id="email" placeholder="optional"></div>
                         </div>
                         <div class="form-row">
-                            <div class="form-group"><label>Username *</label><input class="form-control" id="username" required autocomplete="off"></div>
-                            <div class="form-group"><label>Password *</label><input type="text" class="form-control" id="password" required autocomplete="new-password" placeholder="Set login password"></div>
+                            <div class="form-group"><label>Username *</label><input class="form-control" id="username" required autocomplete="off" placeholder="login id"></div>
+                            <div class="form-group"><label>Password *</label><input type="text" class="form-control" id="password" required autocomplete="new-password" placeholder="Login password"></div>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
                                 <label>Role *</label>
                                 <select class="form-control" id="role">
-                                    <option value="orders">Orders — status, tracking, customers</option>
-                                    <option value="inventory">Inventory — stock, products, purchasing</option>
-                                    <option value="support">Support — orders view, customers</option>
-                                    <option value="super_admin">Super Admin — full access</option>
+                                    <option value="orders">Orders</option>
+                                    <option value="inventory">Inventory</option>
+                                    <option value="support">Support</option>
+                                    <option value="super_admin">Super Admin</option>
                                 </select>
                             </div>
-                            <div class="form-group">
-                                <label style="display:flex;align-items:center;gap:0.5rem;margin-top:1.6rem">
-                                    <input type="checkbox" id="active" checked> Active
+                            <div class="form-group" style="display:flex;flex-direction:column;gap:0.65rem;justify-content:flex-end;padding-bottom:0.35rem">
+                                <label style="display:flex;align-items:center;gap:0.4rem;font-weight:500;margin:0">
+                                    <input type="checkbox" id="active" checked> Account active
                                 </label>
-                                <label style="display:flex;align-items:center;gap:0.5rem;margin-top:0.5rem">
-                                    <input type="checkbox" id="can_delete"> Allow delete (orders/products)
+                                <label style="display:flex;align-items:center;gap:0.4rem;font-weight:500;margin:0">
+                                    <input type="checkbox" id="can_delete"> Can delete (products / orders)
                                 </label>
                             </div>
                         </div>
-                        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+
+                        <div class="form-group" style="margin-top:0.5rem">
+                            <label style="display:flex;justify-content:space-between;align-items:center">
+                                <span>Module access (checkboxes)</span>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="applyRolePreset()">Apply role preset</button>
+                            </label>
+                            <div id="moduleChecks" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0.4rem;margin-top:0.5rem;padding:0.75rem;border:1px solid var(--border);border-radius:12px;background:#f8fafc"></div>
+                            <p style="font-size:0.75rem;color:var(--text-muted);margin:0.4rem 0 0">Role preset fills boxes — then tick/untick as needed.</p>
+                        </div>
+
+                        <div style="display:flex;gap:0.5rem;margin-top:0.5rem">
                             <button type="submit" class="btn btn-primary">Save staff</button>
                             <button type="button" class="btn btn-outline" onclick="closeForm()">Cancel</button>
                         </div>
-                        <p style="font-size:0.8rem;color:var(--text-muted);margin:0.75rem 0 0">
-                            Default: delete OFF. Finance and Settings = Super Admin only.
-                        </p>
                     </form>
                 </div>
             </div>
 
-            <div class="stats-grid" style="grid-template-columns:1fr 1fr;margin-bottom:1.25rem">
+            <div class="panel" style="margin-bottom:1.25rem">
+                <div class="panel-h"><h3>Team members</h3></div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Delete</th>
+                                <th>Status</th>
+                                <th>Last login</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staffBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem" class="staff-logs-grid">
                 <div class="panel">
                     <div class="panel-h"><h3>Login history</h3></div>
                     <div class="admin-table-wrap">
                         <table class="admin-table">
-                            <thead><tr><th>Time</th><th>User</th><th>Role</th><th>Result</th></tr></thead>
+                            <thead><tr><th>When</th><th>Who</th><th>Role</th><th>Result</th></tr></thead>
                             <tbody id="loginBody"></tbody>
                         </table>
                     </div>
@@ -126,7 +149,7 @@
                     <div class="panel-h"><h3>Activity log</h3></div>
                     <div class="admin-table-wrap">
                         <table class="admin-table">
-                            <thead><tr><th>Time</th><th>Staff</th><th>Action</th><th>Details</th></tr></thead>
+                            <thead><tr><th>When</th><th>Staff</th><th>Action</th><th>Details</th></tr></thead>
                             <tbody id="actBody"></tbody>
                         </table>
                     </div>
@@ -134,22 +157,55 @@
             </div>
         </div>
     </div>
-
+    <style>
+      @media (max-width: 900px) { .staff-logs-grid { grid-template-columns: 1fr !important; } }
+    </style>
     <script src="js/config.js"></script>
     <script src="js/api.js"></script>
-    <script src="js/staff.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/staff.js"></script>
     <script src="js/utils.js"></script>
     <script src="js/admin-common.js"></script>
     <script>
         if (!Auth.isAdminLoggedIn()) location.href = "login.html";
-        const sess = Auth.getAdminSession();
-        if (!StaffStore.canManageStaff(sess)) {
+        const sess = Auth.getAdminSession() || {};
+        if (typeof StaffStore !== "undefined" && !StaffStore.canManageStaff(sess)) {
             alert("Super Admin only");
             location.href = "dashboard.html";
         }
         document.getElementById("whoName").textContent = sess.name || sess.username || "Admin";
-        document.getElementById("whoRole").textContent = (StaffStore.roleMeta(sess.role).label) || sess.role;
+        document.getElementById("whoRole").textContent = (sess.role || "super_admin").replace("_", " ");
+
+        function esc(s) {
+            return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+        }
+
+        
+        function renderModuleChecks(selected) {
+            const box = document.getElementById("moduleChecks");
+            if (!box) return;
+            const sel = new Set((selected || []).map(s => String(s).toLowerCase()));
+            const all = sel.has("*");
+            box.innerHTML = StaffStore.MODULES.map(m => {
+                const on = all || sel.has(m.id.toLowerCase());
+                return '<label style="display:flex;align-items:center;gap:0.35rem;font-size:0.82rem;font-weight:500;margin:0">' +
+                    '<input type="checkbox" class="mod-check" value="' + m.id + '"' + (on ? ' checked' : '') + '> ' + m.label + '</label>';
+            }).join("");
+        }
+
+        function getCheckedPages() {
+            return Array.from(document.querySelectorAll(".mod-check:checked")).map(c => c.value);
+        }
+
+        function applyRolePreset() {
+            const role = document.getElementById("role").value;
+            const pages = StaffStore.roleMeta(role).pages || [];
+            renderModuleChecks(pages);
+            if (role === "super_admin") {
+                document.getElementById("can_delete").checked = true;
+            }
+        }
+
 
         function openForm(edit) {
             document.getElementById("staffFormPanel").style.display = "block";
@@ -157,10 +213,12 @@
             if (!edit) {
                 document.getElementById("staffForm").reset();
                 document.getElementById("staff_id").value = "";
+                document.getElementById("password").required = true;
+                document.getElementById("password").placeholder = "Login password";
                 document.getElementById("active").checked = true;
                 document.getElementById("can_delete").checked = false;
-                document.getElementById("password").required = true;
-                document.getElementById("password").placeholder = "Set login password";
+                document.getElementById("role").value = "orders";
+                applyRolePreset();
             }
             document.getElementById("staffFormPanel").scrollIntoView({ behavior: "smooth" });
         }
@@ -168,32 +226,78 @@
             document.getElementById("staffFormPanel").style.display = "none";
         }
 
-        function esc(s) {
-            return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-        }
-
         function renderStaff() {
-            const list = StaffStore.all();
+            const q = (document.getElementById("staffSearch").value || "").toLowerCase();
+            let list = StaffStore.all();
+            if (q) {
+                list = list.filter(s =>
+                    String(s.name||"").toLowerCase().includes(q) ||
+                    String(s.username||"").toLowerCase().includes(q) ||
+                    String(s.email||"").toLowerCase().includes(q) ||
+                    String(s.role||"").toLowerCase().includes(q)
+                );
+            }
             const body = document.getElementById("staffBody");
             if (!list.length) {
-                body.innerHTML = '<tr><td colspan="7" style="color:var(--text-muted);text-align:center;padding:1.5rem">No staff yet. Add your first helper.</td></tr>';
+                body.innerHTML = '<tr><td colspan="7" style="color:var(--text-muted);text-align:center">No staff yet. Click “+ Add staff”.</td></tr>';
                 return;
             }
             body.innerHTML = list.map(s => {
-                const role = StaffStore.roleMeta(s.role).label;
                 const last = s.last_login ? new Date(s.last_login).toLocaleString("en-IN") : "—";
+                const roleLabel = (StaffStore.roleMeta(s.role).label || s.role || "—");
+                const canDel = s.can_delete || s.role === "super_admin";
+                const on = s.active !== false;
                 return '<tr>' +
-                    '<td><strong>' + esc(s.name) + '</strong><br><span style="font-size:0.75rem;color:var(--text-muted)">' + esc(s.email) + '</span></td>' +
-                    '<td>' + esc(s.username) + '</td>' +
-                    '<td>' + role + '</td>' +
-                    '<td>' + (s.can_delete || s.role === "super_admin" ? "Yes" : "No") + '</td>' +
-                    '<td>' + (s.active !== false ? '<span class="status-pill in">Active</span>' : '<span class="status-pill out">Off</span>') + '</td>' +
-                    '<td style="font-size:0.8rem;color:var(--text-muted)">' + last + '</td>' +
-                    '<td><button type="button" class="btn btn-outline btn-sm" data-edit="' + esc(s.staff_id) + '">Edit</button> ' +
+                    '<td><strong>' + esc(s.name || "—") + '</strong>' +
+                    (s.email ? '<div style="font-size:0.75rem;color:var(--text-muted)">' + esc(s.email) + '</div>' : '') + '</td>' +
+                    '<td><code>' + esc(s.username) + '</code></td>' +
+                    '<td>' + esc(roleLabel) +
+                    '<div style="font-size:0.7rem;color:var(--text-muted)">' +
+                    (function() {
+                        const pg = StaffStore.effectivePages(s);
+                        if (pg.includes("*")) return "All modules";
+                        return pg.length + " modules";
+                    })() + '</div></td>' +
+                    '<td class="' + (canDel ? "perm-yes" : "perm-no") + '">' + (canDel ? "Yes" : "No") +
+                    ' <button type="button" class="btn btn-outline btn-sm" data-toggle-del="' + esc(s.staff_id) + '" style="margin-left:0.25rem">' + (canDel ? "Revoke" : "Allow") + '</button></td>' +
+                    '<td>' + (on ? '<span class="status-pill in">Active</span>' : '<span class="status-pill out">Off</span>') +
+                    ' <button type="button" class="btn btn-outline btn-sm" data-toggle-active="' + esc(s.staff_id) + '">' + (on ? "Disable" : "Enable") + '</button></td>' +
+                    '<td style="font-size:0.78rem;color:var(--text-muted)">' + last + '</td>' +
+                    '<td style="white-space:nowrap">' +
+                    '<button type="button" class="btn btn-outline btn-sm" data-edit="' + esc(s.staff_id) + '">Edit</button> ' +
                     '<button type="button" class="btn btn-danger btn-sm" data-del="' + esc(s.staff_id) + '">Remove</button></td></tr>';
             }).join("");
+
             body.querySelectorAll("[data-edit]").forEach(btn => btn.onclick = () => editStaff(btn.getAttribute("data-edit")));
             body.querySelectorAll("[data-del]").forEach(btn => btn.onclick = () => removeStaff(btn.getAttribute("data-del")));
+            body.querySelectorAll("[data-toggle-active]").forEach(btn => btn.onclick = () => quickToggle(btn.getAttribute("data-toggle-active"), "active"));
+            body.querySelectorAll("[data-toggle-del]").forEach(btn => btn.onclick = () => quickToggle(btn.getAttribute("data-toggle-del"), "can_delete"));
+        }
+
+        async function quickToggle(id, field) {
+            const s = StaffStore.all().find(x => x.staff_id === id);
+            if (!s) return;
+            const payload = {
+                staff_id: s.staff_id,
+                name: s.name,
+                email: s.email,
+                username: s.username,
+                password: "",
+                role: s.role,
+                pages: s.pages || StaffStore.roleMeta(s.role).pages,
+                active: field === "active" ? !(s.active !== false) : (s.active !== false),
+                can_delete: field === "can_delete" ? !s.can_delete : !!s.can_delete
+            };
+            const res = await StaffStore.save(payload);
+            if (res && res.success) {
+                Utils.toast("Updated", "success");
+                await StaffStore.log("staff_quick_toggle", field + " · " + s.username, sess);
+                await document.getElementById("role").addEventListener("change", () => {
+            if (confirm("Apply this role's default modules to checkboxes?")) applyRolePreset();
+        });
+        renderModuleChecks(StaffStore.roleMeta("orders").pages);
+        loadAll();
+            } else Utils.toast((res && res.message) || "Failed", "error");
         }
 
         function editStaff(id) {
@@ -210,17 +314,19 @@
             document.getElementById("role").value = s.role || "orders";
             document.getElementById("active").checked = s.active !== false;
             document.getElementById("can_delete").checked = !!s.can_delete;
+            const pages = s.pages ? StaffStore.parsePages(s.pages) : (StaffStore.roleMeta(s.role).pages || []);
+            renderModuleChecks(pages);
         }
 
         async function removeStaff(id) {
-            if (!confirm("Remove this staff account?")) return;
+            if (!confirm("Remove this staff account from Google Sheet?")) return;
             const res = await StaffStore.remove(id);
             if (!res.success) {
                 Utils.toast(res.message || "Failed", "error");
                 return;
             }
             await StaffStore.log("staff_remove", "Removed " + id, sess);
-            Utils.toast("Staff removed from Google Sheet", "success");
+            Utils.toast("Staff removed", "success");
             await loadAll();
         }
 
@@ -233,6 +339,7 @@
                 username: document.getElementById("username").value.trim(),
                 password: document.getElementById("password").value,
                 role: document.getElementById("role").value,
+                pages: getCheckedPages(),
                 active: document.getElementById("active").checked,
                 can_delete: document.getElementById("can_delete").checked
             };
@@ -245,27 +352,21 @@
                 return;
             }
             await StaffStore.log("staff_save", payload.username + " · " + payload.role, sess);
-            Utils.toast("Staff saved to Google Sheet", "success");
+            Utils.toast("Saved to Google Sheet", "success");
             closeForm();
             await loadAll();
             if (btn) { btn.disabled = false; btn.textContent = "Save staff"; }
         });
 
-        async function loadAll() {
-            await StaffStore.fetchAll();
-            renderStaff();
-            const logins = await StaffStore.fetchLogins(30);
-            const acts = await StaffStore.fetchLogs(40);
-            renderLogs(logins, acts);
-        }
-
         function renderLogs(logins, acts) {
-            logins = logins || StaffStore.getLogins().slice(0, 20);
-            acts = acts || StaffStore.getLogs().slice(0, 30);
+            logins = logins || [];
+            acts = acts || [];
             document.getElementById("loginBody").innerHTML = logins.length ? logins.map(l =>
                 '<tr><td style="font-size:0.78rem;white-space:nowrap">' + new Date(l.at || Date.now()).toLocaleString("en-IN") + '</td>' +
                 '<td>' + esc(l.name || l.username) + '</td><td>' + esc(l.role || "—") + '</td>' +
-                '<td>' + (l.success === true || l.success === "TRUE" || l.success === true ? '<span class="status-pill in">OK</span>' : '<span class="status-pill out">Fail</span>') + '</td></tr>'
+                '<td>' + (l.success === true || l.success === "TRUE" || String(l.success).toLowerCase() === "true"
+                    ? '<span class="status-pill in">OK</span>'
+                    : '<span class="status-pill out">Fail</span>') + '</td></tr>'
             ).join("") : '<tr><td colspan="4" style="color:var(--text-muted)">No logins yet</td></tr>';
 
             document.getElementById("actBody").innerHTML = acts.length ? acts.map(a =>
@@ -273,6 +374,14 @@
                 '<td>' + esc(a.staff) + '</td><td>' + esc(a.action) + '</td>' +
                 '<td style="font-size:0.8rem;color:var(--text-muted)">' + esc(a.details) + '</td></tr>'
             ).join("") : '<tr><td colspan="4" style="color:var(--text-muted)">No activity yet</td></tr>';
+        }
+
+        async function loadAll() {
+            await StaffStore.fetchAll();
+            renderStaff();
+            const logins = await StaffStore.fetchLogins(40);
+            const acts = await StaffStore.fetchLogs(50);
+            renderLogs(logins, acts);
         }
 
         loadAll();

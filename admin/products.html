@@ -10,6 +10,7 @@
     <title>Products – Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/theme.css">
 </head>
 <body class="admin-body">
     <aside class="admin-sidebar" id="sidebar">
@@ -124,21 +125,36 @@
                     <td><span class="status-badge status-${active ? "active" : "cancelled"}">${active ? "Active" : "Inactive"}</span></td>
                     <td style="display:flex;gap:0.35rem;flex-wrap:wrap">
                         <a href="edit-product.html?id=${encodeURIComponent(p.product_id)}" class="btn btn-sm btn-outline">Edit</a>
-                        <button class="btn btn-sm btn-outline" onclick="toggleStatus('${p.product_id}', ${active})">${active ? "Disable" : "Enable"}</button>
+                        <button class="btn btn-sm btn-outline" onclick="toggleStatus('${String(p.product_id).replace(/'/g, "")}', ${active})" title="${active ? "Set Inactive" : "Set Active"}">${active ? "Disable" : "Enable"}</button>
                         <button class="btn btn-sm btn-danger" onclick="deleteProduct('${p.product_id}', '${(p.name || "").replace(/'/g, "")}')">Delete</button>
                     </td>
                 </tr>`;
             }).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--text-muted)">No products. <a href="add-product.html">Add one</a></td></tr>`;
         }
-
-                async function toggleStatus(id, currentlyActive) {
+        async function toggleStatus(id, currentlyActive) {
+            const next = currentlyActive ? "inactive" : "active";
             const res = await API.adminUpdateProduct({
                 product_id: String(id),
-                status: currentlyActive ? "inactive" : "active"
+                status: next
             });
+            // Local cache sync so UI updates even if sheet slow
+            try {
+                let list = JSON.parse(localStorage.getItem("ptv_products") || "[]");
+                list = list.map(p => String(p.product_id) === String(id) ? { ...p, status: next } : p);
+                localStorage.setItem("ptv_products", JSON.stringify(list));
+            } catch (e) {}
             if (API.clearCache) API.clearCache();
-            Utils.toast(res.success ? (currentlyActive ? "Disabled" : "Enabled") : res.message, res.success ? "success" : "error");
-            if (res.success) load();
+            if (res && res.success) {
+                Utils.toast(next === "active" ? "Product Enabled (Active)" : "Product Disabled (Inactive)", "success");
+                // Update in-memory list
+                if (typeof products !== "undefined") {
+                    products = products.map(p => String(p.product_id) === String(id) ? { ...p, status: next } : p);
+                }
+                if (typeof render === "function") render();
+                else if (typeof load === "function") load();
+            } else {
+                Utils.toast((res && res.message) || "Status update failed", "error");
+            }
         }
 
         async function deleteProduct(id, name) {

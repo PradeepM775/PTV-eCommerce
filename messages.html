@@ -8,21 +8,21 @@
     <style>
       .msg-layout { display: grid; grid-template-columns: 280px 1fr; gap: 1rem; max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; min-height: 60vh; }
       @media (max-width: 800px) { .msg-layout { grid-template-columns: 1fr; } }
-      .msg-side, .msg-pane { background: var(--bg-card, #fff); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
-      .msg-side h2, .msg-pane-h { margin: 0; padding: 1rem; border-bottom: 1px solid var(--border); font-size: 1rem; }
+      .msg-side, .msg-pane { background: var(--bg-card, #fff); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; min-height: 420px; }
+      .msg-side h2, .msg-pane-h { margin: 0; padding: 1rem; border-bottom: 1px solid var(--border); font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
       .msg-threads { overflow: auto; max-height: 60vh; }
       .msg-item { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); cursor: pointer; }
       .msg-item.active, .msg-item:hover { background: rgba(19,127,252,.08); }
       .msg-item strong { display: block; font-size: 0.9rem; }
       .msg-item span { font-size: 0.75rem; color: var(--text-muted); }
       .msg-body { flex: 1; overflow: auto; padding: 1rem; max-height: 50vh; background: rgba(0,0,0,.02); }
-      .mb { max-width: 85%; padding: 0.65rem 0.85rem; border-radius: 12px; margin-bottom: 0.55rem; font-size: 0.9rem; }
+      .mb { max-width: 85%; padding: 0.65rem 0.85rem; border-radius: 12px; margin-bottom: 0.55rem; font-size: 0.9rem; word-break: break-word; }
       .mb.me { background: #dbeafe; margin-left: auto; }
       .mb.them { background: #fff; border: 1px solid var(--border); }
       .mb.sys { background: transparent; color: var(--text-muted); text-align: center; margin: 0.5rem auto; font-size: 0.8rem; }
       .mb img { max-width: 160px; border-radius: 8px; margin-top: 0.3rem; }
-      .msg-send { display: flex; gap: 0.5rem; padding: 0.75rem; border-top: 1px solid var(--border); }
-      .msg-send textarea { flex: 1; min-height: 42px; }
+      .msg-send { display: flex; gap: 0.5rem; padding: 0.75rem; border-top: 1px solid var(--border); flex-wrap: wrap; align-items: flex-end; }
+      .msg-send textarea { flex: 1; min-height: 42px; min-width: 160px; }
       .empty { padding: 2rem; text-align: center; color: var(--text-muted); }
     </style>
     <link rel="stylesheet" href="assets/css/storefront.css">
@@ -32,16 +32,19 @@
     <div id="header"></div>
     <div class="msg-layout">
         <div class="msg-side">
-            <h2>Messages</h2>
+            <h2>
+                <span>Messages</span>
+                <button type="button" class="btn btn-primary btn-sm" onclick="startNewChat()">New</button>
+            </h2>
             <div class="msg-threads" id="list"><div class="empty">Loading…</div></div>
         </div>
         <div class="msg-pane">
-            <div class="msg-pane-h" id="head">Select a chat</div>
-            <div class="msg-body" id="body"><div class="empty">Your order and product chats appear here</div></div>
-            <div class="msg-send" id="composer" hidden>
+            <div class="msg-pane-h" id="head">Support chat</div>
+            <div class="msg-body" id="body"><div class="empty">Type below to message support, or open a chat from the left.</div></div>
+            <div class="msg-send" id="composer">
                 <textarea id="text" class="form-control" placeholder="Type a message…"></textarea>
                 <input type="file" id="img" accept="image/*" style="max-width:100px">
-                <button type="button" class="btn btn-primary" onclick="send()">Send</button>
+                <button type="button" class="btn btn-primary" id="sendBtn" onclick="send()">Send</button>
             </div>
         </div>
     </div>
@@ -62,15 +65,16 @@
         }
         const user = Auth.getUser() || {};
         let threads = [], active = null;
+        let sending = false;
 
-        function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+        function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
 
         async function loadList() {
             const res = await API.chatListThreads({ customer_email: user.email });
-            threads = (res && res.data) || [];
+            threads = (res && res.success && res.data) ? res.data : [];
             const el = document.getElementById("list");
             if (!threads.length) {
-                el.innerHTML = '<div class="empty">No messages yet. Chats open when you place an order or ask about a product.</div>';
+                el.innerHTML = '<div class="empty">No chats yet.<br><button type="button" class="btn btn-primary btn-sm" style="margin-top:0.75rem" onclick="startNewChat()">Start support chat</button></div>';
                 return;
             }
             el.innerHTML = threads.map(t => {
@@ -83,57 +87,148 @@
             el.querySelectorAll(".msg-item").forEach(n => n.onclick = () => openChat(n.getAttribute("data-id")));
         }
 
+        async function ensureSupportThread() {
+            const res = await API.chatEnsureThread({
+                customer_email: user.email,
+                customer_name: user.name || "",
+                subject: "Support"
+            });
+            if (res && res.success && res.data && res.data.thread_id) {
+                return res.data.thread_id;
+            }
+            return null;
+        }
+
+        async function startNewChat() {
+            const tid = await ensureSupportThread();
+            if (!tid) {
+                Utils.toast("Could not start chat. Try again.", "error");
+                return;
+            }
+            await loadList();
+            await openChat(tid);
+            Utils.toast("Support chat ready — type your message", "success");
+        }
+
         async function openChat(id) {
+            if (!id) return;
             active = id;
+            lastMsgSig = "";
             const t = threads.find(x => x.thread_id === id);
-            document.getElementById("head").textContent = t?.subject || t?.order_id || "Chat";
-            document.getElementById("composer").hidden = false;
+            document.getElementById("head").textContent = t?.subject || t?.order_id || "Support chat";
             await loadMsgs(true);
-            await API.chatMarkRead(id, "customer");
+            try { await API.chatMarkRead(id, "customer"); } catch (e) {}
             if (t) t.customer_unread = 0;
             loadList();
+        }
+
+        let lastMsgSig = "";
+        let lastThreadSig = "";
+
+        function msgSignature(msgs) {
+            if (!msgs || !msgs.length) return "0";
+            const last = msgs[msgs.length - 1];
+            return msgs.length + ":" + (last.message_id || last.created_at || "") + ":" + (last.text || "").slice(0, 40);
         }
 
         async function loadMsgs(scroll) {
             if (!active) return;
             const res = await API.chatGetMessages(active);
             const msgs = (res && res.data) || [];
+            const sig = msgSignature(msgs);
+            const changed = sig !== lastMsgSig;
+            if (!changed && !scroll) return;
+            const hadNewFromAdmin = changed && lastMsgSig && msgs.length && msgs[msgs.length-1].sender === "admin";
+            lastMsgSig = sig;
             const box = document.getElementById("body");
-            box.innerHTML = msgs.map(m => {
+            const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+            box.innerHTML = msgs.length ? msgs.map(m => {
                 const cls = m.sender === "customer" ? "me" : m.sender === "system" ? "sys" : "them";
-                return `<div class="mb ${cls}">${esc(m.text||"")}${m.image_url?`<br><img src="${esc(m.image_url)}">`:""}</div>`;
-            }).join("") || '<div class="empty">No messages</div>';
-            if (scroll) box.scrollTop = box.scrollHeight;
+                return `<div class="mb ${cls}">${esc(m.text||"")}${m.image_url?`<br><img src="${esc(m.image_url)}" alt="">`:""}</div>`;
+            }).join("") : '<div class="empty">No messages yet — say hi below</div>';
+            if (scroll || nearBottom) box.scrollTop = box.scrollHeight;
+            if (hadNewFromAdmin && document.activeElement && document.activeElement.id !== "text") {
+                if (typeof Utils !== "undefined") Utils.toast("New reply from support", "info");
+            }
         }
 
         async function send() {
+            if (sending) return;
             const text = document.getElementById("text").value.trim();
             const file = document.getElementById("img").files[0];
             let image_url = "";
             if (file) {
                 image_url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(file); });
             }
-            if (!text && !image_url) return;
-            const res = await API.chatSendMessage({
-                thread_id: active,
-                text, image_url,
-                sender: "customer",
-                sender_name: user.name || user.email
-            });
-            if (res && res.success) {
-                document.getElementById("text").value = "";
-                document.getElementById("img").value = "";
-                loadMsgs(true);
-            } else Utils.toast((res && res.message) || "Failed", "error");
+            if (!text && !image_url) {
+                Utils.toast("Type a message", "info");
+                return;
+            }
+
+            sending = true;
+            const btn = document.getElementById("sendBtn");
+            btn.disabled = true;
+            btn.textContent = "Sending…";
+
+            try {
+                // No thread selected → create support thread first
+                if (!active) {
+                    const tid = await ensureSupportThread();
+                    if (!tid) {
+                        Utils.toast("Could not create chat. Check login / Apps Script.", "error");
+                        return;
+                    }
+                    active = tid;
+                    await loadList();
+                    document.getElementById("head").textContent = "Support chat";
+                }
+
+                const res = await API.chatSendMessage({
+                    thread_id: active,
+                    text,
+                    image_url,
+                    sender: "customer",
+                    sender_name: user.name || user.email
+                });
+                if (res && res.success) {
+                    document.getElementById("text").value = "";
+                    document.getElementById("img").value = "";
+                    await loadMsgs(true);
+                    await loadList();
+                } else {
+                    Utils.toast((res && res.message) || "Send failed", "error");
+                }
+            } catch (e) {
+                Utils.toast(e.message || "Network error", "error");
+            } finally {
+                sending = false;
+                btn.disabled = false;
+                btn.textContent = "Send";
+            }
         }
 
-        setInterval(() => {
-            if (document.hidden) return;
-            if (document.activeElement && document.activeElement.id === "text") return;
-            loadList();
-            if (active) loadMsgs(false);
-        }, 12000);
+        // Enter to send (Shift+Enter = new line)
+        document.getElementById("text").addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                send();
+            }
+        });
 
+        // Real-time feel via fast soft poll (no full page reload)
+        async function tickChat() {
+            if (document.hidden) return;
+            const typing = document.activeElement && document.activeElement.id === "text";
+            try {
+                if (active) await loadMsgs(false);
+                // Refresh thread list less often while typing
+                if (!typing) await loadList();
+            } catch (e) {}
+        }
+        setInterval(tickChat, 3000); // 3s when page open
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) tickChat();
+        });
         loadList();
     </script>
 </body>

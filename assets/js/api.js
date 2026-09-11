@@ -107,8 +107,10 @@ const API = {
 
             try {
                 const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-                // Fast timeout — never hang UI (Apps Script cold start can be slow)
-                const timer = controller ? setTimeout(() => controller.abort(), 7000) : null;
+                // Reads: 10s. Writes/login/order/upload: 45s (Apps Script cold start + MailApp)
+                const writeActions = ["createOrder","uploadImage","addProduct","updateProduct","adminLogin","loginUser","createUser","sendOTP","verifyOTP","chatSendMessage","chatEnsureThread","requestDelete","reviewDeleteRequest","adminSaveStaff"];
+                const ms = writeActions.includes(action) ? 45000 : 10000;
+                const timer = controller ? setTimeout(() => controller.abort(), ms) : null;
                 const res = await fetch(url, {
                     method: "POST",
                     redirect: "follow",
@@ -136,21 +138,22 @@ const API = {
                 return json;
             } catch (err) {
                 console.error("API Error:", err);
-                // Always fall back to local/demo for READ ops so UI never stuck loading
-                if (CONFIG.DEMO_MODE) {
+                // Demo mode OR critical write actions (order/login) — local fallback so UX never dead
+                const allowFallback = CONFIG.DEMO_MODE || ["createOrder","loginUser","getProducts","getProduct","getCategories","getPublicConfig"].includes(action);
+                if (allowFallback) {
                     console.warn("Falling back to local/demo data for", action);
                     try {
                         const result = await this._demoHandler(action, data);
                         if (cacheKey && result && result.success) {
                             this._cache[cacheKey] = { t: Date.now(), v: result };
                         }
-                        return result;
+                        if (result) return result;
                     } catch (e2) {
                         console.error("Demo fallback failed:", e2);
                     }
                 }
                 const msg = err.name === "AbortError"
-                    ? "Request timed out. Try again."
+                    ? "Request timed out. Please try again."
                     : ("Network error: " + (err.message || "Check Apps Script URL & deployment"));
                 return { success: false, message: msg, data: null };
             }
@@ -218,6 +221,21 @@ const API = {
         return this.request("verifyOTP", { email, otp });
     },
 
+    async loginUser(email, password) {
+        return this.request("loginUser", { email, password });
+    },
+    async checkUserExists(email) {
+        return this.request("checkUserExists", { email });
+    },
+    async setUserPassword(email, password) {
+        return this.request("setUserPassword", { email, password });
+    },
+    async sendOTP(email, purpose) {
+        return this.request("sendOTP", { email, purpose: purpose || "login" });
+    },
+    async verifyOTP(email, otp) {
+        return this.request("verifyOTP", { email, otp });
+    },
     async createUser(userData) {
         return this.request("createUser", userData);
     },
@@ -525,6 +543,25 @@ const API = {
                     return { success: true, message: "OTP verified", data: { verified: true } };
                 }
                 return { success: false, message: "Invalid OTP. Try 123456 in demo mode.", data: null };
+
+            case "loginUser": {
+                const email = String((data && data.email) || "").toLowerCase().trim();
+                const password = String((data && data.password) || "");
+                try {
+                    const local = JSON.parse(localStorage.getItem("ptv_local_users") || "{}");
+                    const u = local[email];
+                    if (u && String(u.password) === password) {
+                        const { password: _p, ...pub } = u;
+                        return { success: true, message: "Login successful", data: pub };
+                    }
+                    const users = JSON.parse(localStorage.getItem("ptv_users") || "[]");
+                    const found = users.find(x => String(x.email || "").toLowerCase() === email);
+                    if (found && (!found.password || found.password === password)) {
+                        return { success: true, message: "Login successful", data: found };
+                    }
+                } catch (e) {}
+                return { success: false, message: "Invalid email or password", data: null };
+            }
 
             case "createUser": {
                 const users = JSON.parse(localStorage.getItem("ptv_users") || "[]");

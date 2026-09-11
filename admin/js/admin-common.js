@@ -4,7 +4,12 @@
 
 function adminLogout() {
     if (typeof Auth !== "undefined") Auth.adminLogout();
-    location.href = "login.html";
+    // Back to main store (not admin login loop)
+    try {
+        location.href = "../index.html";
+    } catch (e) {
+        location.href = "login.html";
+    }
 }
 
 function toggleAdminSidebar() {

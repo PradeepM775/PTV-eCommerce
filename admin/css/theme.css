@@ -1,0 +1,30 @@
+/* Admin presentation layer. Existing layout, permissions and actions are retained. */
+:root { --bg:#101715; --bg-card:#17221c; --bg-sidebar:#111d16; --bg-sidebar-2:#192b20; --bg-input:#142019; --bg-elevated:#223229; --bg-hover:#24392c; --text:#eef5ef; --text-muted:#acbdb1; --text-dim:#95aa9c; --text-sidebar:#bed0c2; --primary:#80dfc0; --primary-hover:#a4ebd2; --primary-soft:#80dfc01c; --border:#32483a; --border-strong:#506b59; --success:#71dda5; --warning:#f5c271; --danger:#ff8194; --shadow:0 6px 24px #0002; --shadow-md:0 16px 40px #0004; color-scheme:dark; }
+body { background:var(--bg); color:var(--text); font-family:Inter,system-ui,sans-serif; }
+body.admin-body { background:radial-gradient(ellipse at 20% 0%,#175c4933,transparent 60%),radial-gradient(ellipse at 100% 80%,#7952cc26,transparent 65%),var(--bg); background-size:160% 160%; animation:admin-atmosphere 20s ease-in-out infinite alternate; }
+@keyframes admin-atmosphere { from {background-position:0% 0%;} to {background-position:100% 100%;} }
+body .admin-topbar { background:#142019f5; border-color:var(--border); }
+body .admin-nav a.active, body .admin-nav a:hover { background:#284534; color:var(--primary); }
+body .admin-sidebar .logo-icon, body .admin-avatar, body .logo-icon { background:linear-gradient(135deg,#80dfc0,#74b9db); color:#12291d; }
+body .panel, body .admin-card, body .admin-form, body .chart-card, body .fin-stat, body .dash-stat, body .stat-card, body .card { background:var(--bg-card); border-color:var(--border); border-radius:14px; box-shadow:var(--shadow); }
+body .welcome-banner { background:linear-gradient(120deg,#214938,#243744 65%,#36304c); border-color:#426550; }
+body .welcome-banner h1, body .welcome-banner strong { color:var(--text); }
+body .welcome-quote { color:var(--text-muted); }
+body .btn { border-radius:8px; font-weight:600; }
+body .btn-primary, body .btn-primary:hover { background:var(--primary); color:#10281f; border-color:var(--primary); box-shadow:none; }
+body .btn-outline { background:transparent; color:var(--text); border-color:var(--border-strong); }
+body .form-control, body .admin-search input, body select, body textarea { background:var(--bg-input); color:var(--text); border-color:var(--border-strong); }
+body input::placeholder, body textarea::placeholder { color:var(--text-dim); }
+body .form-control:focus { border-color:var(--primary); box-shadow:0 0 0 3px #80dfc020; }
+body a:focus-visible, body button:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+body .admin-table thead th { background:#21372a; color:#c1d4c7; }
+body .admin-table tbody td { border-color:var(--border); }
+body .admin-table tbody tr:hover { background:var(--bg-hover); }
+body .prod-cell img { background:#e7eee9; border-radius:8px; object-fit:contain; }
+body .auth-page { background:radial-gradient(ellipse at top,#28544466,transparent 70%),var(--bg); }
+body .auth-card, body .modal-content, body .modal-box, body .admin-notif-panel, body .admin-notif-head, body .admin-notif-btn { background:var(--bg-card); color:var(--text); border-color:var(--border); }
+body .admin-notif-item:hover { background:var(--bg-hover); }
+body .admin-notif-req { background:#44361e; border-color:#75613c; }
+@media(max-width:768px) { body .admin-content { padding:16px; } body .page-header { gap:12px; flex-wrap:wrap; } body .welcome-banner { grid-template-columns:1fr; padding:20px; } body .admin-table th, body .admin-table td { padding:12px; } }
+@media(prefers-reduced-motion:reduce) { body.admin-body { animation:none; } }
+@media print { body.admin-body { animation:none; background:white; color:black; } }

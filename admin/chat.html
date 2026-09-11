@@ -34,6 +34,7 @@
       .chat-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
       .empty-chat { padding: 2rem; text-align: center; color: var(--text-muted); }
     </style>
+    <link rel="stylesheet" href="css/theme.css">
 </head>
 <body class="admin-body">
     <aside class="admin-sidebar" id="sidebar"></aside>
@@ -136,6 +137,7 @@
 
         async function openThread(id) {
             activeId = id;
+            lastAdminMsgSig = "";
             renderThreadList();
             const t = threads.find(x => x.thread_id === id);
             document.getElementById("chatHead").innerHTML = `<h3>${esc(t?.subject || t?.customer_email || id)}</h3>
@@ -150,11 +152,23 @@
             renderThreadList();
         }
 
+        let lastAdminMsgSig = "";
+        function adminMsgSig(msgs) {
+            if (!msgs || !msgs.length) return "0";
+            const last = msgs[msgs.length - 1];
+            return msgs.length + ":" + (last.message_id || last.created_at || "");
+        }
+
         async function loadMessages(scroll) {
             if (!activeId) return;
             const res = await API.chatGetMessages(activeId);
             const msgs = (res && res.data) || [];
+            const sig = adminMsgSig(msgs);
+            if (sig === lastAdminMsgSig && !scroll) return;
+            const hadNewCustomer = lastAdminMsgSig && msgs.length && msgs[msgs.length-1].sender === "customer";
+            lastAdminMsgSig = sig;
             const box = document.getElementById("chatMsgs");
+            const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
             box.innerHTML = msgs.length ? msgs.map(m => {
                 const cls = m.sender === "admin" ? "admin" : m.sender === "system" ? "system" : "customer";
                 return `<div class="bubble ${cls}">
@@ -163,7 +177,12 @@
                     <div class="meta">${esc(m.sender_name || m.sender)} · ${m.created_at ? new Date(m.created_at).toLocaleString("en-IN") : ""}</div>
                 </div>`;
             }).join("") : '<div class="empty-chat">No messages</div>';
-            if (scroll) box.scrollTop = box.scrollHeight;
+            if (scroll || nearBottom) box.scrollTop = box.scrollHeight;
+            if (hadNewCustomer && !(document.activeElement && document.activeElement.id === "replyText")) {
+                if (typeof Utils !== "undefined") Utils.toast("New customer message", "info");
+                // refresh left list unread
+                loadThreads();
+            }
         }
 
         async function sendReply() {
@@ -218,12 +237,19 @@
             });
         }
 
-        // Soft poll messages only when a thread is open — never reloads whole page
-        pollTimer = setInterval(() => {
-            if (document.hidden || !activeId) return;
-            if (document.activeElement && document.activeElement.id === "replyText") return;
-            loadMessages(false);
-        }, 10000);
+        // Near real-time: poll every 3s (no page reload; skip while typing)
+        async function tickAdminChat() {
+            if (document.hidden) return;
+            const typing = document.activeElement && document.activeElement.id === "replyText";
+            try {
+                if (activeId && !typing) await loadMessages(false);
+                else if (activeId && typing) await loadMessages(false); // still get msgs, no toast spam handled above
+                if (!typing) await loadThreads();
+            } catch (e) {}
+        }
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(tickAdminChat, 3000);
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) tickAdminChat(); });
 
         loadThreads();
         loadCanned();

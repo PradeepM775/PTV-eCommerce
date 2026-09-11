@@ -108,7 +108,9 @@ const API = {
             try {
                 const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
                 // Fast timeout — never hang UI (Apps Script cold start can be slow)
-                const timer = controller ? setTimeout(() => controller.abort(), 7000) : null;
+                const writeActions = ["createOrder","uploadImage","addProduct","updateProduct","adminLogin","loginUser","createUser","sendOTP","verifyOTP","chatSendMessage","requestDelete","reviewDeleteRequest","adminSaveStaff"];
+                const ms = writeActions.includes(action) ? 45000 : 10000;
+                const timer = controller ? setTimeout(() => controller.abort(), ms) : null;
                 const res = await fetch(url, {
                     method: "POST",
                     redirect: "follow",

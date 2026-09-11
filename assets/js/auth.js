@@ -290,36 +290,42 @@ const Auth = {
             return { success: false, message: "Enter username/email and password" };
         }
 
-        // 1) Admin / staff
-        const adminRes = await this.adminLogin(loginId, password);
-        if (adminRes && adminRes.success) {
-            // Clear customer session so roles don't mix on shared device
-            try { this.logout(); } catch (e) {}
-            return {
-                success: true,
-                role: "admin",
-                message: "Admin login successful",
-                data: adminRes.data,
-                redirect: "admin"
-            };
-        }
+        const looksEmail = loginId.includes("@");
+        let adminRes = null;
+        let userRes = null;
 
-        // 2) Customer (email + password)
-        const userRes = await this.loginWithPassword(loginId, password);
-        if (userRes && userRes.success) {
-            try { this.adminLogout(); } catch (e) {}
-            return {
-                success: true,
-                role: "customer",
-                message: "Login successful",
-                data: userRes.data,
-                redirect: "customer"
-            };
+        // Email → try customer first (faster, fewer false admin hits)
+        // Username → try admin/staff first
+        if (looksEmail) {
+            userRes = await this.loginWithPassword(loginId, password);
+            if (userRes && userRes.success) {
+                try { this.adminLogout(); } catch (e) {}
+                return { success: true, role: "customer", message: "Login successful", data: userRes.data, redirect: "customer" };
+            }
+            adminRes = await this.adminLogin(loginId, password);
+            if (adminRes && adminRes.success) {
+                try { this.logout(); } catch (e) {}
+                return { success: true, role: "admin", message: "Admin login successful", data: adminRes.data, redirect: "admin" };
+            }
+        } else {
+            adminRes = await this.adminLogin(loginId, password);
+            if (adminRes && adminRes.success) {
+                try { this.logout(); } catch (e) {}
+                return { success: true, role: "admin", message: "Admin login successful", data: adminRes.data, redirect: "admin" };
+            }
+            userRes = await this.loginWithPassword(loginId, password);
+            if (userRes && userRes.success) {
+                try { this.adminLogout(); } catch (e) {}
+                return { success: true, role: "customer", message: "Login successful", data: userRes.data, redirect: "customer" };
+            }
         }
 
         return {
             success: false,
-            message: (userRes && userRes.message) || (adminRes && adminRes.message) || "Invalid login or password"
+            message: (looksEmail ? (userRes && userRes.message) : (adminRes && adminRes.message))
+                || (userRes && userRes.message)
+                || (adminRes && adminRes.message)
+                || "Invalid login or password"
         };
     },
 

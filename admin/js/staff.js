@@ -1,11 +1,30 @@
 /**
- * Staff roles, permissions — data from Google Sheets via Apps Script
- * LocalStorage only as offline cache fallback
+ * Staff roles + module checkbox pages — Google Sheets backed
  */
 const StaffStore = {
     STAFF_KEY: "ptv_admin_staff_cache",
     LOG_KEY: "ptv_admin_activity_cache",
     LOGIN_KEY: "ptv_admin_logins_cache",
+
+    /** All modules that can be granted via checkbox */
+    MODULES: [
+        { id: "dashboard.html", label: "Dashboard" },
+        { id: "products.html", label: "Products" },
+        { id: "add-product.html", label: "Add Product" },
+        { id: "edit-product.html", label: "Edit Product" },
+        { id: "inventory.html", label: "Inventory" },
+        { id: "orders.html", label: "Orders" },
+        { id: "order-detail.html", label: "Order detail" },
+        { id: "chat.html", label: "Chat Inbox" },
+        { id: "purchasing.html", label: "Purchasing" },
+        { id: "customers.html", label: "Customers" },
+        { id: "categories.html", label: "Categories" },
+        { id: "coupons.html", label: "Coupons" },
+        { id: "reports.html", label: "Reports" },
+        { id: "finance.html", label: "Finance" },
+        { id: "settings.html", label: "Settings" },
+        { id: "staff.html", label: "Staff / Team" }
+    ],
 
     ROLES: {
         super_admin: {
@@ -16,7 +35,7 @@ const StaffStore = {
         },
         orders: {
             label: "Orders",
-            pages: ["dashboard.html", "orders.html", "order-detail.html", "customers.html", "reports.html", "chat.html"],
+            pages: ["dashboard.html", "orders.html", "order-detail.html", "customers.html", "chat.html", "reports.html"],
             can_delete: false,
             can_manage_staff: false
         },
@@ -32,6 +51,21 @@ const StaffStore = {
             can_delete: false,
             can_manage_staff: false
         }
+    },
+
+    parsePages(pages) {
+        if (Array.isArray(pages)) return pages.map(String);
+        if (pages === "*" || pages === ["*"]) return ["*"];
+        return String(pages || "")
+            .split(",")
+            .map(s => s.trim().toLowerCase())
+            .filter(Boolean);
+    },
+
+    pagesToString(pages) {
+        if (!pages || pages === "*" || (Array.isArray(pages) && pages.includes("*"))) return "*";
+        const arr = Array.isArray(pages) ? pages : this.parsePages(pages);
+        return arr.join(",");
     },
 
     _cacheStaff(list) {
@@ -57,11 +91,10 @@ const StaffStore = {
         return this._readCacheStaff();
     },
 
-    all() {
-        return this._readCacheStaff();
-    },
+    all() { return this._readCacheStaff(); },
 
     async save(staff) {
+        const pagesStr = this.pagesToString(staff.pages);
         const payload = {
             staff_id: staff.staff_id || "",
             name: String(staff.name || "").trim(),
@@ -69,6 +102,7 @@ const StaffStore = {
             username: String(staff.username || "").trim(),
             password: String(staff.password || "").trim(),
             role: staff.role || "orders",
+            pages: pagesStr,
             active: staff.active !== false,
             can_delete: !!staff.can_delete
         };
@@ -90,10 +124,7 @@ const StaffStore = {
         return { success: false, message: "Could not save staff to server" };
     },
 
-    // legacy name used by staff.html
-    upsert(staff) {
-        return this.save(staff);
-    },
+    upsert(staff) { return this.save(staff); },
 
     async remove(staffId) {
         try {
@@ -115,12 +146,26 @@ const StaffStore = {
         return this.ROLES[role] || this.ROLES.orders;
     },
 
+    /** Effective pages: custom pages from sheet/session, else role preset */
+    effectivePages(sessionOrStaff) {
+        const s = sessionOrStaff || {};
+        if (s.role === "super_admin") return ["*"];
+        const custom = this.parsePages(s.pages);
+        if (custom.length && !(custom.length === 1 && custom[0] === "")) {
+            if (custom.includes("*")) return ["*"];
+            return custom;
+        }
+        return (this.roleMeta(s.role).pages || []).map(String);
+    },
+
     canAccessPage(session, page) {
         if (!session) return false;
         const role = session.role || "super_admin";
         if (role === "super_admin") return true;
-        const meta = this.roleMeta(role);
-        return (meta.pages || []).includes((page || "").toLowerCase());
+        page = String(page || "").toLowerCase();
+        const pages = this.effectivePages(session);
+        if (pages.includes("*")) return true;
+        return pages.includes(page);
     },
 
     canDelete(session) {
@@ -131,7 +176,11 @@ const StaffStore = {
 
     canManageStaff(session) {
         if (!session) return false;
-        return session.role === "super_admin" || !!session.can_manage_staff;
+        if (session.role === "super_admin") return true;
+        if (session.can_manage_staff) return true;
+        // staff.html checkbox grant
+        const pages = this.effectivePages(session);
+        return pages.includes("staff.html") || pages.includes("*");
     },
 
     async log(action, details, session) {
@@ -147,7 +196,6 @@ const StaffStore = {
                 await API.adminLogActivity(payload);
             }
         } catch (e) {}
-        // cache append
         try {
             const list = this.getLogs();
             list.unshift({ id: "LOG-" + Date.now(), at: new Date().toISOString(), ...payload });
@@ -195,7 +243,6 @@ const StaffStore = {
         return this.getLogins();
     },
 
-    // client-side authenticate removed — login goes through GAS adminLogin
     authenticate() { return null; },
     setLastLogin() {},
     logLogin() {}
@@ -206,12 +253,12 @@ function enforceStaffPageAccess() {
     const session = Auth.getAdminSession();
     const page = (location.pathname.split("/").pop() || "dashboard.html").toLowerCase();
     if (page === "staff.html" && !StaffStore.canManageStaff(session)) {
-        alert("Access denied — Super Admin only");
+        alert("Access denied — Staff management not allowed");
         location.href = "dashboard.html";
         return;
     }
     if (!StaffStore.canAccessPage(session, page)) {
-        alert("Access denied for your role");
+        alert("Access denied for your role / modules");
         location.href = "dashboard.html";
     }
 }
